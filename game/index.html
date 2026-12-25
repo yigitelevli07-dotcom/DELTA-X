@@ -240,6 +240,65 @@ for(const x of [-57,-27,27,57])for(const z of [-57,-27,27,57]){
   box(x,y,z+side*(d/2+.012),w*.58,1.05,.035,mat(0x9db6bd,.35,.15));
  }
 }
+// Kaldırımlar, yeşil şeritler ve kent peyzajı
+const sidewalk=mat(0xaaa99e,.96),curb=mat(0xd0cec2,.9),grass=new THREE.MeshStandardMaterial({color:0x477447,roughness:1}),grassLight=new THREE.MeshStandardMaterial({color:0x64934c,roughness:1}),bark=mat(0x59402b,.98),leafMats=[mat(0x315f37,1),mat(0x477c3d,1),mat(0x668b48,1)];
+// Şehir yollarının iki yanında bordür ve yaya kaldırımları
+for(const axis of [-66,-42,42,66]){
+ for(const side of [-1,1]){
+  const off=side*4.05;
+  box(axis+off,.07,0,1.65,.14,158,sidewalk);
+  box(axis+side*3.18,.12,0,.22,.24,158,curb);
+  box(0,.07,axis+off,158,.14,1.65,sidewalk);
+  box(0,.12,axis+side*3.18,158,.24,.22,curb);
+ }
+}
+// Ana sanayi caddesinin kaldırımları ve çim bordürleri
+for(const side of [-1,1]){
+ box(side*7.05,.07,0,1.65,.14,158,sidewalk);
+ box(side*6.12,.12,0,.22,.24,158,curb);
+ box(side*8.35,.035,0,1.05,.07,158,grass);
+}
+// Ağaçlar: gövde, dallı taç ve küçük toprak/çim adaları
+function addStreetTree(x,z,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
+ cylinder(0,1.05,0,.18,.25,2.1,bark,g,9);
+ for(let a=0;a<3;a++){
+  const branch=cylinder((a-1)*.16,1.9,(a%2?-.12:.12),.07,.13,.9,bark,g,7);
+  branch.rotation.z=(a-1)*-.38;branch.rotation.x=(a-1)*.18;
+ }
+ const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),leafMats[Math.floor(Math.random()*leafMats.length)]);
+ crown.position.set(0,2.65,0);crown.scale.set(1,1.08,.95);crown.castShadow=true;crown.receiveShadow=true;g.add(crown);
+ const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(.68,1),leafMats[Math.floor(Math.random()*leafMats.length)]);
+ crown2.position.set(.48,2.35,.28);crown2.castShadow=true;g.add(crown2);
+ return g;
+}
+for(const side of [-1,1]){
+ for(let z=-68;z<=68;z+=17){
+  if(Math.abs(z+31)<9&&side<0)continue;
+  box(side*8.35,.045,z,1.15,.09,5.4,grass);
+  addStreetTree(side*8.35,z,0.78+Math.random()*.16);
+ }
+}
+// Şehir bloklarının boş köşelerinde küçük çim cepleri ve çalılar
+for(const [x,z] of [[-51,-29],[51,-29],[-51,29],[51,29],[-29,-51],[29,-51],[-29,51],[29,51]]){
+ box(x,.035,z,7,.07,5.5,grass);
+ for(const dx of [-2.1,0,2.1]){
+  const shrub=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),leafMats[Math.floor(Math.random()*leafMats.length)]);
+  shrub.position.set(x+dx,.55,z+(dx===0?.4:0));shrub.scale.set(1,.72,1);shrub.castShadow=true;scene.add(shrub);
+ }
+}
+// Kaldırım taşları ve yaya geçidi çizgileri
+for(const axis of [-66,-42,42,66]){
+ for(let k=-72;k<=72;k+=6){
+  box(axis,.155,k,.2,.035,.18,curb);
+  box(k,.155,axis,.18,.035,.2,curb);
+ }
+ for(let t=-2.7;t<=2.7;t+=.9){
+  box(axis+t,.045,axis-4.7,.52,.035,1.1,mat(0xe5e1d4));
+  box(axis-4.7,.045,axis+t,1.1,.035,.52,mat(0xe5e1d4));
+ }
+}
+
 // junk piles and barrels
 // Gerçek hurdalığa benzeyen düzensiz metal yığınları
 for(let i=0;i<12;i++){
