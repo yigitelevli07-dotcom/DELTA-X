@@ -74,6 +74,22 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
   .dialog{padding:16px}
 }
 
+
+/* Landscape task strip: do not depend on pointer:coarse (some phones report fine pointer). */
+@media (orientation:landscape) and (max-width:1100px) and (max-height:700px) {
+  .panel{top:43px!important;left:8px!important;right:8px!important;bottom:auto!important;width:auto!important;max-height:none!important;overflow:visible!important;padding:5px 7px!important;display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px!important;border-radius:8px}
+  .panel>.eyebrow,.panel>h1,.panel>.task-note,.panel>.meter,.panel>.eyebrow[style],.panel>.part:not(.task-item),.panel>.craftBtn,.panel>#buildBtn,.panel>#driveBtn,.panel>#saveNote{display:none!important}
+  .panel>.part.task-item{display:flex!important;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:3px 4px!important;margin:0!important;border:0!important;border-left:1px solid #3a4146!important;border-radius:0!important;background:transparent!important;font-size:9px!important;line-height:1.15!important}
+  .panel>.part.task-item:first-of-type{border-left:0!important}
+  .panel>.part.task-item span,.panel>.part.task-item strong{font-size:9px!important;white-space:nowrap}
+  .panel>.part.task-item strong{color:#ff9a52}
+}
+@media (orientation:landscape) and (max-width:700px) and (max-height:450px){
+  .panel{top:40px!important;left:6px!important;right:6px!important;padding:4px!important;gap:1px!important}
+  .panel>.part.task-item{padding:2px!important;font-size:8px!important}
+  .panel>.part.task-item span,.panel>.part.task-item strong{font-size:8px!important}
+}
+
 </style>
 </head>
 <body>
@@ -196,7 +212,7 @@ for(const t of Object.keys(materialSpots))materialSpots[t].forEach(p=>makeMateri
 // Garage marker
 const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,.12,8,48),orange);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,0);scene.add(ring);box(0,.18,0,4.8,.25,4.8,dark);
 let inventory={engine:false,chassis:false,wheels:false,body:false,battery:false,gearbox:false,brakes:false,ecu:false,metal:0,wire:0,rubber:0};let built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
-const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(built)buildCar(false);pickups.forEach(p=>{if(!p.material&&inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
+const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(!inventory.engine){inventory.chassis=false;inventory.wheels=false;inventory.body=false;}else if(!inventory.chassis){inventory.wheels=false;inventory.body=false;}else if(!inventory.wheels){inventory.body=false;}if(built)buildCar(false);pickups.forEach(p=>{if(!p.material&&inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
 function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built}))}
 function updateUI(){
  const req=['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'],n=req.filter(k=>inventory[k]).length;
