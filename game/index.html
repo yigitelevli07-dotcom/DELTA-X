@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  </div>
 </div>
 
-<div class="overlay" id="intro"><div class="dialog"><div class="eyebrow">DELTAXCAR / PLAYABLE PROTOTYPE</div><h2>Hurda sahasına hoş geldin.</h2><p>Dağılmış parçaları bul, ilk aracını sıfırdan kur ve kendi yaptığın araçla test pistine çık. Bu prototipte hedefin dört parçayı da toplamak.</p><button class="primary" id="startBtn">SAHAYA GİR →</button></div></div>
+<div class="overlay" id="intro"><div class="dialog"><div class="eyebrow">DELTAXCAR / PLAYABLE PROTOTYPE</div><h2>Hurda sahasına hoş geldin.</h2><p>Dağılmış parçaları bul, ilk aracını sıfırdan kur ve kendi yaptığın araçla test pistine çık. Bu prototipte hedefin dört parçayı da toplamak.</p><button class="primary" id="startBtn" type="button" onclick="document.getElementById('intro').style.display='none';document.getElementById('bootStatus').style.display='block';document.getElementById('bootStatus').textContent='OYUN YÜKLENİYOR...';setTimeout(function(){if(!document.querySelector('#game canvas'))document.getElementById('bootStatus').textContent='3D oyun yüklenemedi. İnternet bağlantını kontrol et.';else document.getElementById('bootStatus').style.display='none'},5000)">SAHAYA GİR →</button></div></div>
 <script>
 /* Açılış ekranı, Three.js modülü yüklenemese bile dokunmayla kapanabilsin. */
 document.getElementById('startBtn').addEventListener('click', function () {
