@@ -612,10 +612,12 @@ const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt
 if(assemblyAnimations.length){for(const a of assemblyAnimations){a.elapsed+=dt;if(a.elapsed<a.delay)continue;const t=THREE.MathUtils.clamp((a.elapsed-a.delay)/a.duration,0,1),ease=1-Math.pow(1-t,3);a.part.position.lerpVectors(a.from,new THREE.Vector3(0,0,0),ease);a.part.scale.setScalar(.12+.88*ease)}if(assemblyAnimations.every(a=>a.elapsed>=a.delay+a.duration)){assemblyAnimations=[];toast('Montaj tamamlandı! Aracın garajda hazır.')}}
 if(driving&&car){
  // Kademeli gaz, fren ve geri vites: W ileri, S fren/geri, A-D direksiyon.
- const throttle=(keys.w||keys.arrowup)?1:0,reverse=(keys.s||keys.arrowdown)?1:0;
- const steerInput=((keys.a||keys.arrowleft)?1:0)-((keys.d||keys.arrowright)?1:0);
+ const joyActive=joyPointer!==null;
+ const throttle=joyActive?Math.max(0,-joyY):((keys.w||keys.arrowup)?1:0);
+ const reverse=joyActive?Math.max(0,joyY):((keys.s||keys.arrowdown)?1:0);
+ const steerInput=joyActive?-joyX:(((keys.a||keys.arrowleft)?1:0)-((keys.d||keys.arrowright)?1:0));
  const braking=brakeTouch||keys[' ']||keys.space;
- const handbrake=handbrakeTouch;
+ const handbrake=handbrakeTouch||keys.shift;
  const maxForward=starterCar?11:({sport:21,offroad:15,pickup:16,van:14}[selectedModel]||17);
  const maxReverse=starterCar?4:6;
  if(throttle){carSpeed+= (carSpeed<0?24: (starterCar?8:11))*dt}
