@@ -643,20 +643,30 @@ if(driving&&car){
  if(car.position.x!==oldX+Math.sin(carYaw)*carSpeed*dt||car.position.z!==oldZ+Math.cos(carYaw)*carSpeed*dt){carSpeed*=-.18}
  target=car.position
 }
-else{let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let v=keys.shift?10:6.5;let l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-76,76);player.position.z=THREE.MathUtils.clamp(player.position.z,-76,76);if(dx||dz)player.rotation.y=Math.atan2(dx,dz);const moving=Math.hypot(dx,dz)>.05;walkPhase+=dt*(keys.shift?13:9);const swing=moving?Math.sin(walkPhase)*.62:0;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.72;rightArm.rotation.x=swing*.72;torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.055:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);target=player.position}
+else{
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ const moving=Math.hypot(dx,dz)>.05,v=keys.shift?9:5.8,l=Math.hypot(dx,dz)||1;
+ player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-76,76);player.position.z=THREE.MathUtils.clamp(player.position.z,-76,76);
+ if(moving){const desired=Math.atan2(dx,dz);let delta=Math.atan2(Math.sin(desired-player.rotation.y),Math.cos(desired-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-dt*13))}
+ walkPhase+=dt*(keys.shift?13:9);const swing=moving?Math.sin(walkPhase)*.62:0;
+ leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.72;rightArm.rotation.x=swing*.72;
+ torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.055:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);target=player.position
+}
 if(target){
  const actor=driving&&car?car:player, yaw=actor.rotation.y||0, mobileView=matchMedia('(pointer:coarse)').matches;
  if(cameraMode==='first'){
-  const eyeY=driving?1.22:1.62,forward=driving?19:18;
-  cameraPositionGoal.set(target.x+Math.sin(yaw)*.12,eyeY,target.z+Math.cos(yaw)*.12);
-  cameraLookGoal.set(target.x+Math.sin(yaw)*forward,eyeY-.03,target.z+Math.cos(yaw)*forward);
+  // Yaya birinci şahıs: kamera göz hizasında, karakter modeli görüntüyü kapatmaz.
+  const eyeY=driving?1.28:1.58,forward=driving?16:12;
+  cameraPositionGoal.set(target.x,eyeY,target.z);
+  cameraLookGoal.set(target.x+Math.sin(yaw)*forward,eyeY-.04,target.z+Math.cos(yaw)*forward);
  }else{
-  const base=mobileView?12.5:24,back=mobileView?11.5:22,zoom=cameraZoom;
+  const base=mobileView?10.5:21,back=mobileView?9.5:19,zoom=cameraZoom;
   cameraPositionGoal.set(target.x-Math.sin(yaw)*back*zoom,base*zoom,target.z-Math.cos(yaw)*back*zoom);
-  cameraLookGoal.set(target.x,.85*zoom,target.z);
+  cameraLookGoal.set(target.x,.9*zoom,target.z);
  }
- // Konum ve bakış hedefini birlikte yumuşat: kamera modu değişirken görüntü sıçramaz.
- const cameraEase=1-Math.exp(-dt*5.5);
+ // Birinci şahısta kamera oyuncuya daha sıkı bağlanır; üçüncü şahısta yumuşak takip korunur.
+ const cameraEase=1-Math.exp(-dt*(cameraMode==='first'?18:9));
  camera.position.lerp(cameraPositionGoal,cameraEase);
  cameraLookCurrent.lerp(cameraLookGoal,cameraEase);
  camera.lookAt(cameraLookCurrent);
@@ -664,7 +674,15 @@ if(target){
 if(!driving){const near=isNearCar();if(near!==wasNearCar){wasNearCar=near;updateUI()}}
 pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+Math.sin(performance.now()*.002+p.index)*.12}});drawMap();renderer.render(scene,camera)}
 
-function setCameraMode(mode){cameraMode=mode;document.querySelector('#thirdViewBtn').classList.toggle('active',mode==='third');document.querySelector('#firstViewBtn').classList.toggle('active',mode==='first');toast(mode==='first'?'1. şahıs kamera':'3. şahıs kamera')}
+function setCameraMode(mode){
+ cameraMode=mode;
+ if(!driving&&player)player.visible=mode!=='first';
+ document.querySelector('#thirdViewBtn').classList.toggle('active',mode==='third');
+ document.querySelector('#firstViewBtn').classList.toggle('active',mode==='first');
+ // Mod değişiminde kamera eski konumdan uzun süre sürüklenmesin.
+ cameraPositionGoal.copy(camera.position);cameraLookCurrent.copy(camera.position).add(new THREE.Vector3(0,0,-1));
+ toast(mode==='first'?'1. şahıs kamera':'3. şahıs kamera')
+}
 document.querySelector('#thirdViewBtn').addEventListener('click',()=>setCameraMode('third'));
 document.querySelector('#firstViewBtn').addEventListener('click',()=>setCameraMode('first'));
 function changeZoom(amount){cameraZoom=THREE.MathUtils.clamp(cameraZoom+amount,.55,1.9)}
