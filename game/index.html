@@ -197,7 +197,7 @@ for(const t of Object.keys(materialSpots))materialSpots[t].forEach(p=>makeMateri
 // Garage marker
 const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,.12,8,48),orange);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,0);scene.add(ring);box(0,.18,0,4.8,.25,4.8,dark);
 let inventory={engine:false,chassis:false,wheels:false,body:false,battery:false,gearbox:false,brakes:false,ecu:false,metal:0,wire:0,rubber:0};let built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
-const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(built)buildCar(false);pickups.forEach(p=>{if(inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
+const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(built)buildCar(false);pickups.forEach(p=>{if(!p.material&&inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
 function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built}))}
 function updateUI(){
  const req=['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'],n=req.filter(k=>inventory[k]).length;
@@ -237,7 +237,7 @@ pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+M
 const touchButtons=document.querySelectorAll('.touch-btn[data-key]');
 function bindTouchButton(btn){const key=btn.dataset.key;const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active');try{btn.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active')};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);}
 touchButtons.forEach(bindTouchButton);
-document.querySelector('#touchAction').addEventListener('pointerdown',e=>{e.preventDefault();if(driving){toast('Sürüştesin — yön tuşlarını kullan.')}else{const p=pickups.filter(p=>!p.got).sort((a,b)=>a.group.position.distanceTo(player.position)-b.group.position.distanceTo(player.position))[0];if(p&&p.group.position.distanceTo(player.position)<3.1){p.got=true;inventory[p.type]=true;p.group.visible=false;persist();updateUI();toast(types[p.index][1]+' toplandı!')}else toast('Parçaya biraz daha yaklaş.')}});
+document.querySelector('#touchAction').addEventListener('pointerdown',e=>{e.preventDefault();if(driving){toast('Sürüştesin — yön tuşlarını kullan.')}else{const p=pickups.filter(p=>!p.got).sort((a,b)=>a.group.position.distanceTo(player.position)-b.group.position.distanceTo(player.position))[0];if(p&&p.group.position.distanceTo(player.position)<3.1){p.got=true;if(p.material)inventory[p.type]++;else inventory[p.type]=true;p.group.visible=false;persist();updateUI();toast((p.material?p.type==='metal'?'Hurda metal':p.type==='wire'?'Kablo':'Kauçuk':types[p.index][1])+' toplandı!')}else toast('Parçaya biraz daha yaklaş.')}});
 document.querySelector('#touchMode').addEventListener('pointerdown',e=>{e.preventDefault();if(!built){toast('Önce dört parçayı topla ve aracı oluştur.');return}if(driving)exitDrive();else enterDrive()});
 function syncTouchLabels(){document.querySelector('#touchAction').textContent=driving?'KLAXON':'PARÇA AL';document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';}
 const oldUpdateUI=updateUI;
