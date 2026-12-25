@@ -183,7 +183,7 @@ if(type==='body'){box(0,.55,0,1.7,.55,1.1,orange,g);box(0,.95,-.05,.9,.4,.85,blu
 const label=makeLabel(types[index][1]);label.position.set(0,2.1,0);g.add(label);pickups.push({type,index,group:g,got:false});}
 function makeLabel(t){const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#111b';ctx.fillRect(0,0,256,64);ctx.fillStyle='#fff';ctx.font='bold 28px Arial';ctx.textAlign='center';ctx.fillText(t,128,42);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));s.scale.set(2.6,.65,1);return s}
 types.forEach((t,i)=>makePickup(t[0],i));
-const materialSpots={metal:[[-25,9],[25,12],[-4,-25],[30,-20]],wire:[[-28,-5],[22,-26],[5,30]],rubber:[[28,2],[-22,25],[2,-31]]};
+const materialSpots={metal:[[-25,9],[25,12],[-4,-25],[30,-20],[-32,28],[34,28],[4,-35]],wire:[[-28,-5],[22,-26],[5,30],[-35,-18],[34,-8],[0,35]],rubber:[[28,2],[-22,25],[2,-31]]};
 function makeMaterial(type,spot){
  const g=new THREE.Group();g.position.set(spot[0],0,spot[1]);scene.add(g);
  const glow=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.05,20),new THREE.MeshBasicMaterial({color:0xff6b00,transparent:true,opacity:.2}));glow.position.y=.04;g.add(glow);
