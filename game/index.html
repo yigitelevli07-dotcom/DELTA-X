@@ -29,6 +29,18 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
 .dialog h2{margin:7px 0;font-size:27px}.dialog p{color:#aeb6bb}.dialog .primary{margin-top:15px}
 #driveTag{display:none;color:#ff8b3a;font-weight:900;letter-spacing:1px}
 @media(max-width:650px){.panel{top:auto;bottom:95px;right:12px;width:205px;padding:12px}.panel h1{font-size:16px}.topbar{left:12px;right:12px;top:10px}.brand{font-size:14px}.status{font-size:10px;padding:8px}.help{left:12px;bottom:12px;max-width:calc(100% - 235px);font-size:10px}.part{padding:6px 0}.primary,.secondary{padding:9px;font-size:12px}}
+
+/* Mobile-first touch controls */
+.touch-ui{display:none;position:fixed;z-index:7;inset:0;pointer-events:none;touch-action:none}
+.touch-pad{position:absolute;left:18px;bottom:22px;width:150px;height:150px;pointer-events:auto}
+.touch-btn{position:absolute;width:48px;height:48px;border-radius:13px;background:#171b20dd;border:1px solid #69747b;color:#fff;font-size:20px;font-weight:900;display:grid;place-items:center;box-shadow:0 5px 15px #0007;user-select:none;-webkit-user-select:none;touch-action:none}
+.touch-btn.active{background:#ff6b00;color:#111;border-color:#ff9a52}
+.touch-up{left:51px;top:0}.touch-down{left:51px;bottom:0}.touch-left{left:0;top:51px}.touch-right{right:0;top:51px}
+.touch-actions{position:absolute;right:18px;bottom:28px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+.touch-action{width:72px;height:72px;border-radius:50%;background:#ff6b00;color:#111;border:2px solid #ffad70;font-size:12px;letter-spacing:.5px}
+.touch-action.secondary-touch{width:60px;height:60px;background:#20262b;color:#fff;border:1px solid #7b858b;align-self:flex-end}
+@media(max-width:800px),(pointer:coarse){body{overscroll-behavior:none}.touch-ui{display:block}.help{display:none}.panel{top:72px;bottom:auto;right:10px;width:185px;padding:10px;background:#111d}.panel h1{font-size:15px;margin-bottom:8px}.panel>div:nth-child(3){font-size:10px!important}.part{padding:5px 0;font-size:11px}.primary,.secondary{padding:9px;font-size:11px;margin-top:8px}.topbar{top:9px;left:10px;right:10px}.brand{padding:8px 10px;font-size:13px}.status{padding:8px;font-size:9px}.toast{top:65px;max-width:80%;text-align:center}.dialog{padding:20px}.dialog h2{font-size:23px}canvas{touch-action:none}}
+@media(max-width:420px){.panel{width:164px}.part{font-size:10px}.touch-pad{left:10px;bottom:15px;transform:scale(.9);transform-origin:bottom left}.touch-actions{right:12px;bottom:20px}}
 </style>
 </head>
 <body>
@@ -48,6 +60,19 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
 </aside>
 <div class="help"><div id="hint">Parçaların yanına yaklaş ve <b>E</b> tuşuna bas.</div><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hareket &nbsp; <kbd>E</kbd> parça al &nbsp; <kbd>SHIFT</kbd> koş</div></div>
 <div class="toast" id="toast"></div>
+<div class="touch-ui" id="touchUI" aria-label="Dokunmatik oyun kontrolleri">
+ <div class="touch-pad">
+  <button class="touch-btn touch-up" data-key="w" aria-label="İleri">▲</button>
+  <button class="touch-btn touch-down" data-key="s" aria-label="Geri">▼</button>
+  <button class="touch-btn touch-left" data-key="a" aria-label="Sola">◀</button>
+  <button class="touch-btn touch-right" data-key="d" aria-label="Sağa">▶</button>
+ </div>
+ <div class="touch-actions">
+  <button class="touch-action" id="touchAction">PARÇA AL</button>
+  <button class="touch-action secondary-touch" id="touchMode">GARAJ</button>
+ </div>
+</div>
+
 <div class="overlay" id="intro"><div class="dialog"><div class="eyebrow">DELTAXCAR / PLAYABLE PROTOTYPE</div><h2>Hurda sahasına hoş geldin.</h2><p>Dağılmış parçaları bul, ilk aracını sıfırdan kur ve kendi yaptığın araçla test pistine çık. Bu prototipte hedefin dört parçayı da toplamak.</p><button class="primary" id="startBtn">SAHAYA GİR →</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -88,7 +113,7 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,.12,8,48),orange);ring.rot
 let inventory={engine:false,chassis:false,wheels:false,body:false};let built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
 const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(built)buildCar(false);pickups.forEach(p=>{if(inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
 function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built}))}
-function updateUI(){let n=Object.values(inventory).filter(Boolean).length;document.querySelector('#progress').style.width=(n/4*100)+'%';for(let k of Object.keys(inventory))document.querySelector('#'+(k==='wheels'?'wheel':k)+'Count').textContent=(inventory[k]?'1':'0')+' / 1';document.querySelector('#buildBtn').disabled=n!==4||built;document.querySelector('#driveBtn').disabled=!built;document.querySelector('#panelTitle').textContent=built?'Aracın hazır!':'Parçaları topla';document.querySelector('#buildBtn').textContent=built?'ARAÇ OLUŞTURULDU':'ARACI OLUŞTUR';document.querySelector('#hint').innerHTML=driving?'Aracını sür. Garaja dönmek için <b>G</b> tuşuna bas.':'Parçaların yanına yaklaş ve <b>E</b> tuşuna bas.'}
+function updateUI(){let n=Object.values(inventory).filter(Boolean).length;document.querySelector('#progress').style.width=(n/4*100)+'%';for(let k of Object.keys(inventory))document.querySelector('#'+(k==='wheels'?'wheel':k)+'Count').textContent=(inventory[k]?'1':'0')+' / 1';document.querySelector('#buildBtn').disabled=n!==4||built;document.querySelector('#driveBtn').disabled=!built;document.querySelector('#panelTitle').textContent=built?'Aracın hazır!':'Parçaları topla';document.querySelector('#buildBtn').textContent=built?'ARAÇ OLUŞTURULDU':'ARACI OLUŞTUR';document.querySelector('#hint').innerHTML=driving?'Aracını sür. Garaja dönmek için <b>G</b> tuşuna bas.':'Parçaların yanına yaklaş ve <b>E</b> tuşuna bas.';if(document.querySelector('#touchMode')){document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';document.querySelector('#touchAction').textContent=driving?'KLAXON':'PARÇA AL'}}
 function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 function buildCar(show=true){built=true;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);box(0,.55,0,2.5,.38,1.35,orange,car);box(0,.95,-.1,1.25,.65,1.05,blue,car);box(0,1.32,-.1,1.12,.06,.9,mat(0x9db6c0,.2),car);for(let x of [-.92,.92])for(let z of [-.67,.67]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,18),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.38,z);w.castShadow=true;car.add(w);cylinder(x,.38,z+.15,.18,.18,.03,metal,car,12)}box(0,.52,-.76,2.3,.18,.08,dark,car);car.position.set(0,0,0);car.visible=false;persist();updateUI();if(show)toast('İlk aracın hazır! Test sürüşü seni bekliyor.')}
 function enterDrive(){driving=true;player.visible=false;car.visible=true;car.position.set(0,0,0);carYaw=0;carSpeed=0;document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';document.querySelector('#driveBtn').textContent='YAYA MODUNA DÖN (G)';document.querySelector('#driveBtn').disabled=false;updateUI();toast('Motor çalıştı. Hadi sür!')}
@@ -100,7 +125,16 @@ if(driving&&car){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);l
 else{let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let v=keys.shift?10:6.5;let l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39);if(dx||dz)player.rotation.y=Math.atan2(dx,dz);target=player.position}
 if(target){let desired=new THREE.Vector3(target.x+0,24,target.z+22);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,0,target.z)}
 pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+Math.sin(performance.now()*.002+p.index)*.12}});ring.rotation.z+=dt*.25;renderer.render(scene,camera)}
-loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+// Touch controls: hold directional pads to move/steer, tap action to collect.
+const touchButtons=document.querySelectorAll('.touch-btn[data-key]');
+function bindTouchButton(btn){const key=btn.dataset.key;const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active');try{btn.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active')};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);}
+touchButtons.forEach(bindTouchButton);
+document.querySelector('#touchAction').addEventListener('pointerdown',e=>{e.preventDefault();if(driving){toast('Sürüştesin — yön tuşlarını kullan.')}else{const p=pickups.filter(p=>!p.got).sort((a,b)=>a.group.position.distanceTo(player.position)-b.group.position.distanceTo(player.position))[0];if(p&&p.group.position.distanceTo(player.position)<3.1){p.got=true;inventory[p.type]=true;p.group.visible=false;persist();updateUI();toast(types[p.index][1]+' toplandı!')}else toast('Parçaya biraz daha yaklaş.')}});
+document.querySelector('#touchMode').addEventListener('pointerdown',e=>{e.preventDefault();if(!built){toast('Önce dört parçayı topla ve aracı oluştur.');return}if(driving)exitDrive();else enterDrive()});
+function syncTouchLabels(){document.querySelector('#touchAction').textContent=driving?'KLAXON':'PARÇA AL';document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';}
+const oldUpdateUI=updateUI;
+\nloop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 updateUI();
 </script>
 </body></html>
