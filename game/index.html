@@ -308,8 +308,9 @@ function makeMaterial(type,spot){
  pickups.push({type,index:0,group:g,got:false,material:true});
 }
 for(const t of Object.keys(materialSpots))materialSpots[t].forEach(p=>makeMaterial(t,p));
-// Tamir edilip satılabilen hurda araçlar.
-function makeSalvageCar(x,z,color){
+// Araçların piyasa değeri ve eksik parça listeleri birbirinden farklıdır.
+const salvagePartPrices={engine:1800,gearbox:1200,battery:450,wheel:320,body:500,brake:240,ecu:850,chassis:1400};
+function makeSalvageCar(x,z,color,spec){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const paint=mat(color,.92);
  box(0,.55,0,3.1,.48,1.45,paint,g);box(-.15,1.02,0,1.55,.62,1.25,mat(0x4b5558,.75),g);
@@ -317,9 +318,15 @@ function makeSalvageCar(x,z,color){
   const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),rubber);wh.rotation.z=Math.PI/2;wh.position.set(wx,.38,wz);g.add(wh);
  }
  box(-1.45,.72,0,.08,.35,1.4,rust,g);
- const v={group:g,state:0,paint};salvageCars.push(v);
+ const partsCost=Object.entries(spec.parts).reduce((sum,[part,count])=>sum+(salvagePartPrices[part]||0)*count,0);
+ const repairCost=spec.labor+partsCost;
+ const salePrice=spec.marketValue+Math.round(partsCost*.25);
+ const label=makeLabel(spec.name+' • ₺'+salePrice.toLocaleString('tr-TR'));label.position.set(0,2.05,0);g.add(label);
+ const v={group:g,state:0,paint,spec,partsCost,repairCost,salePrice};salvageCars.push(v);
 }
-makeSalvageCar(20,-35,0x79513d);makeSalvageCar(31,31,0x52636b);makeSalvageCar(-18,35,0x77736a);
+makeSalvageCar(20,-35,0x79513d,{name:'Şehir otomobili',marketValue:9000,labor:500,parts:{engine:1,wheel:2,battery:1,body:2,brake:2}});
+makeSalvageCar(31,31,0x52636b,{name:'Spor otomobil',marketValue:27000,labor:1200,parts:{engine:1,gearbox:1,wheel:4,body:3,ecu:1,brake:4}});
+makeSalvageCar(-18,35,0x77736a,{name:'Arazi pickup',marketValue:15000,labor:700,parts:{engine:1,chassis:1,wheel:2,body:2,battery:1,brake:2}});
 // Başlangıç garajı: haritanın kuzeybatı köşesinde, ana yoldan uzakta.
 const garageGroup=new THREE.Group();garageGroup.position.set(-31,0,-31);scene.add(garageGroup);
 box(0,-.015,0,16,.18,14,concrete,garageGroup);
@@ -363,7 +370,7 @@ function updateUI(){
  document.querySelector('#hint').innerHTML=driving?'Aracını sür. Garaja dönmek için <b>G</b> tuşuna bas.':'Önce motoru bul. Sonra parçaları sırayla topla.';
  if(document.querySelector('#touchMode')){document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';document.querySelector('#touchAction').textContent=driving?'KLAXON':'TOPLA'}
 }
-function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3600)}
 function buildCar(show=true){
  built=true;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);car.position.set(-31,0,-31);
  const specs={
@@ -407,8 +414,18 @@ document.querySelector('#buildBtn').onclick=()=>{if(['engine','chassis','wheels'
 function collectNearby(){
  const wreck=salvageCars.filter(v=>v.state<2).sort((a,b)=>a.group.position.distanceTo(player.position)-b.group.position.distanceTo(player.position))[0];
  if(wreck&&wreck.group.position.distanceTo(player.position)<4.5){
-  if(wreck.state===0){if(cash<300){toast('Tamir için ₺300 gerekli.');return}cash-=300;wreck.state=1;wreck.group.children.forEach(o=>{if(o.isMesh&&o.material&&o.material.color)o.material.color.set(0x315b83)});persist();updateUI();toast('Araç tamir edildi! Tekrar E ile sat.');return}
-  cash+=850;wreck.state=2;wreck.group.visible=false;persist();updateUI();toast('Araç ₺850 karşılığında satıldı!');return;
+  if(wreck.state===0){
+   if(cash<wreck.repairCost){toast(wreck.spec.name+' için ₺'+wreck.repairCost.toLocaleString('tr-TR')+' gerekiyor.');return}
+   cash-=wreck.repairCost;wreck.state=1;
+   wreck.group.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)o.material.color.set(0x315b83)});
+   persist();updateUI();
+   const partText=Object.entries(wreck.spec.parts).map(([part,count])=>({engine:'Motor',gearbox:'Şanzıman',battery:'Akü',wheel:'Tekerlek',body:'Kaporta',brake:'Fren',ecu:'ECU',chassis:'Şasi'}[part]+' x'+count)).join(', ');
+   toast(wreck.spec.name+': '+partText+'. Tamir ₺'+wreck.repairCost.toLocaleString('tr-TR')+'. Satış ₺'+wreck.salePrice.toLocaleString('tr-TR')+'.');
+   return;
+  }
+  cash+=wreck.salePrice;wreck.state=2;wreck.group.visible=false;persist();updateUI();
+  toast(wreck.spec.name+' ₺'+wreck.salePrice.toLocaleString('tr-TR')+' karşılığında satıldı!');
+  return;
  }
  const order=['engine','chassis','wheels','body'];
  const next=order.find(k=>!inventory[k]);
