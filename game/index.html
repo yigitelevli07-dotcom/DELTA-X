@@ -223,7 +223,7 @@ for(let i=0;i<12;i++){
 }
 // player
 // Yeni keşif alanları: boya kabini, yakıt-servis noktası ve parça ayıklama sahası
-function makeSign(text,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#11191d';q.fillRect(0,0,512,128);q.strokeStyle='#ff6b00';q.lineWidth=8;q.strokeRect(5,5,502,118);q.fillStyle='#f4f4f1';q.font='900 48px Arial';q.textAlign='center';q.fillText(text,256,80);const t=new THREE.CanvasTexture(c);const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));o.scale.set(7,1.75,1);o.position.set(x,y,z);scene.add(o)}
+function makeSign(text,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#11191d';q.fillRect(0,0,512,128);q.strokeStyle='#ff6b00';q.lineWidth=8;q.strokeRect(5,5,502,118);q.fillStyle='#f4f4f1';q.font='900 48px Arial';q.textAlign='center';q.fillText(text,256,80);const t=new THREE.CanvasTexture(c);const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));o.scale.set(7,1.75,1);o.position.set(x,y,z);scene.add(o);return o}
 function addWorkshop(x,z,w,d,color,sign){
  // Açık cepheli, içine girilebilen sanayi yapısı
  box(x,-.06,z,w,.16,d,concrete);
