@@ -529,7 +529,7 @@ function enterDrive(){
  document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';
  updateUI();toast('Arabaya bindin. İyi sürüşler!');
 }
-function exitDrive(){driving=false;carSpeed=0;player.visible=true;car.visible=false;player.position.set(car.position.x+2,0,car.position.z+2);document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';document.querySelector('#driveBtn').textContent='TEST SÜRÜŞÜNE ÇIK';updateUI()}
+function exitDrive(){driving=false;carSpeed=0;player.visible=cameraMode!=='first';car.visible=false;player.position.set(car.position.x+2,0,car.position.z+2);document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';document.querySelector('#driveBtn').textContent='TEST SÜRÜŞÜNE ÇIK';updateUI()}
 function craftPart(part,recipe){
  if(!inventory.engine){toast('Önce motoru bulmalısın!');return}
  if(inventory[part]){toast('Bu parça zaten üretildi.');return}
