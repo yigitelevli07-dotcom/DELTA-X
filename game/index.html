@@ -53,7 +53,13 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
   .brand{padding:5px 9px;font-size:12px}
   .status{padding:5px 8px;font-size:9px}
   /* Görev listesi sol üstte, kompakt ve dikey */
-  .panel{top:48px;left:9px;right:auto;bottom:auto;width:190px;padding:8px;max-height:calc(100dvh - 58px);overflow:auto}
+  .panel{top:43px;left:8px;right:auto;bottom:auto;width:158px;padding:6px;max-height:calc(100dvh - 52px);overflow:auto}
+  .panel h1{font-size:12px!important;margin:2px 0 4px!important}
+  .panel>div:nth-child(3){font-size:8px!important}
+  .part{padding:3px 4px!important;font-size:9px!important;margin:1px 0!important}
+  .meter{height:3px;margin:4px 0 5px}
+  .craftBtn{font-size:8px!important;padding:4px!important;margin-top:3px!important}
+  .eyebrow{font-size:7px!important}
   .panel h1{font-size:14px;margin:3px 0 6px}
   .panel .eyebrow{font-size:8px}
   .panel>div:nth-child(3){font-size:9px!important}
@@ -82,6 +88,19 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  <div class="part"><span>▰ Şasi</span><strong id="chassisCount">0 / 1</strong></div>
  <div class="part"><span>◉ Tekerlek seti</span><strong id="wheelCount">0 / 1</strong></div>
  <div class="part"><span>▣ Kaporta</span><strong id="bodyCount">0 / 1</strong></div>
+ <div class="part"><span>▣ Akü</span><strong id="batteryCount">0 / 1</strong></div>
+ <div class="part"><span>⚙ Şanzıman</span><strong id="gearboxCount">0 / 1</strong></div>
+ <div class="part"><span>◉ Fren</span><strong id="brakesCount">0 / 1</strong></div>
+ <div class="part"><span>▤ ECU</span><strong id="ecuCount">0 / 1</strong></div>
+ <div class="eyebrow" style="margin-top:8px">HAM MADDE</div>
+ <div class="part"><span>Hurda metal</span><strong id="metalCount">0</strong></div>
+ <div class="part"><span>Kablo</span><strong id="wireCount">0</strong></div>
+ <div class="part"><span>Kauçuk</span><strong id="rubberCount">0</strong></div>
+ <div class="eyebrow" style="margin-top:8px">KRAFT</div>
+ <button class="secondary craftBtn" id="craftBattery">AKÜ: 2 metal + 2 kablo</button>
+ <button class="secondary craftBtn" id="craftGearbox">ŞANZIMAN: 3 metal + 1 kablo</button>
+ <button class="secondary craftBtn" id="craftBrakes">FREN: 1 metal + 2 kauçuk</button>
+ <button class="secondary craftBtn" id="craftEcu">ECU: 1 metal + 3 kablo</button>
  <button class="primary" id="buildBtn" disabled>ARACI OLUŞTUR</button>
  <button class="secondary" id="driveBtn" disabled>TEST SÜRÜŞÜNE ÇIK</button>
  <div id="saveNote" style="font-size:10px;color:#737d83;margin-top:10px">İlerlemen bu cihazda otomatik kaydedilir.</div>
@@ -164,18 +183,50 @@ if(type==='body'){box(0,.55,0,1.7,.55,1.1,orange,g);box(0,.95,-.05,.9,.4,.85,blu
 const label=makeLabel(types[index][1]);label.position.set(0,2.1,0);g.add(label);pickups.push({type,index,group:g,got:false});}
 function makeLabel(t){const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#111b';ctx.fillRect(0,0,256,64);ctx.fillStyle='#fff';ctx.font='bold 28px Arial';ctx.textAlign='center';ctx.fillText(t,128,42);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));s.scale.set(2.6,.65,1);return s}
 types.forEach((t,i)=>makePickup(t[0],i));
+const materialSpots={metal:[[-25,9],[25,12],[-4,-25],[30,-20]],wire:[[-28,-5],[22,-26],[5,30]],rubber:[[28,2],[-22,25],[2,-31]]};
+function makeMaterial(type,spot){
+ const g=new THREE.Group();g.position.set(spot[0],0,spot[1]);scene.add(g);
+ const glow=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.05,20),new THREE.MeshBasicMaterial({color:0xff6b00,transparent:true,opacity:.2}));glow.position.y=.04;g.add(glow);
+ if(type==='metal'){box(0,.28,0,.8,.45,.7,metal,g);box(.1,.56,0,.45,.12,.4,rust,g)}
+ if(type==='wire'){for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,6,18),orange);c.position.set((i-1)*.18,.35,0);c.rotation.x=Math.PI/2;g.add(c)}}
+ if(type==='rubber'){for(let i=0;i<2;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.28,.1,7,16),rubber);c.position.set((i-.5)*.38,.32,0);g.add(c)}}
+ const label=makeLabel(type==='metal'?'Hurda metal':type==='wire'?'Kablo':'Kauçuk');label.position.set(0,1.35,0);g.add(label);
+ pickups.push({type,index:0,group:g,got:false,material:true});
+}
+for(const t of Object.keys(materialSpots))materialSpots[t].forEach(p=>makeMaterial(t,p));
 // Garage marker
 const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,.12,8,48),orange);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,0);scene.add(ring);box(0,.18,0,4.8,.25,4.8,dark);
-let inventory={engine:false,chassis:false,wheels:false,body:false};let built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
+let inventory={engine:false,chassis:false,wheels:false,body:false,battery:false,gearbox:false,brakes:false,ecu:false,metal:0,wire:0,rubber:0};let built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
 const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(built)buildCar(false);pickups.forEach(p=>{if(inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
 function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built}))}
-function updateUI(){let n=Object.values(inventory).filter(Boolean).length;document.querySelector('#progress').style.width=(n/4*100)+'%';for(let k of Object.keys(inventory))document.querySelector('#'+(k==='wheels'?'wheel':k)+'Count').textContent=(inventory[k]?'1':'0')+' / 1';document.querySelector('#buildBtn').disabled=n!==4||built;document.querySelector('#driveBtn').disabled=!built;document.querySelector('#panelTitle').textContent=built?'Aracın hazır!':'Parçaları topla';document.querySelector('#buildBtn').textContent=built?'ARAÇ OLUŞTURULDU':'ARACI OLUŞTUR';document.querySelector('#hint').innerHTML=driving?'Aracını sür. Garaja dönmek için <b>G</b> tuşuna bas.':'Parçaların yanına yaklaş ve <b>E</b> tuşuna bas.';if(document.querySelector('#touchMode')){document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';document.querySelector('#touchAction').textContent=driving?'KLAXON':'PARÇA AL'}}
+function updateUI(){
+ const req=['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'],n=req.filter(k=>inventory[k]).length;
+ document.querySelector('#progress').style.width=(n/8*100)+'%';
+ for(const k of req){const id=k==='wheels'?'wheel':k;document.querySelector('#'+id+'Count').textContent=(inventory[k]?'1':'0')+' / 1'}
+ for(const k of ['metal','wire','rubber'])document.querySelector('#'+k+'Count').textContent=inventory[k];
+ document.querySelector('#buildBtn').disabled=n!==8||built;document.querySelector('#driveBtn').disabled=!built;
+ document.querySelector('#panelTitle').textContent=built?'Aracın hazır!':n===8?'Montaja hazır':'Parçaları hazırla';
+ document.querySelector('#buildBtn').textContent=built?'ARAÇ OLUŞTURULDU':'ARACI OLUŞTUR';
+ for(const id of ['Battery','Gearbox','Brakes','Ecu'])document.querySelector('#craft'+id).disabled=inventory[id.toLowerCase()];
+ document.querySelector('#hint').innerHTML=driving?'Aracını sür. Garaja dönmek için <b>G</b> tuşuna bas.':'Ham madde ve parçaları toplamak için yanlarına yaklaş ve <b>E</b> tuşuna bas.';
+ if(document.querySelector('#touchMode')){document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';document.querySelector('#touchAction').textContent=driving?'KLAXON':'TOPLA'}
+}
 function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 function buildCar(show=true){built=true;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);box(0,.55,0,2.5,.38,1.35,orange,car);box(0,.95,-.1,1.25,.65,1.05,blue,car);box(0,1.32,-.1,1.12,.06,.9,mat(0x9db6c0,.2),car);for(let x of [-.92,.92])for(let z of [-.67,.67]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,18),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.38,z);w.castShadow=true;car.add(w);cylinder(x,.38,z+.15,.18,.18,.03,metal,car,12)}box(0,.52,-.76,2.3,.18,.08,dark,car);car.position.set(0,0,0);car.visible=false;persist();updateUI();if(show)toast('İlk aracın hazır! Test sürüşü seni bekliyor.')}
 function enterDrive(){driving=true;player.visible=false;car.visible=true;car.position.set(0,0,0);carYaw=0;carSpeed=0;document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';document.querySelector('#driveBtn').textContent='YAYA MODUNA DÖN (G)';document.querySelector('#driveBtn').disabled=false;updateUI();toast('Motor çalıştı. Hadi sür!')}
 function exitDrive(){driving=false;player.visible=true;car.visible=false;player.position.set(car.position.x+2,0,car.position.z+2);document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';document.querySelector('#driveBtn').textContent='TEST SÜRÜŞÜNE ÇIK';updateUI()}
-document.querySelector('#buildBtn').onclick=()=>{buildCar();};document.querySelector('#driveBtn').onclick=()=>{if(driving)exitDrive();else if(built)enterDrive()};document.querySelector('#startBtn').onclick=()=>document.querySelector('#intro').style.display='none';
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&!driving){let p=pickups.filter(p=>!p.got).sort((a,b)=>a.group.position.distanceTo(player.position)-b.group.position.distanceTo(player.position))[0];if(p&&p.group.position.distanceTo(player.position)<3.1){p.got=true;inventory[p.type]=true;p.group.visible=false;persist();updateUI();toast(types[p.index][1]+' toplandı!')}else toast('Yakınında toplanabilir parça yok.')}if(e.key.toLowerCase()==='g'&&built){if(driving)exitDrive();else enterDrive()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function craftPart(part,recipe){
+ if(inventory[part]){toast('Bu parça zaten üretildi.');return}
+ if(!Object.entries(recipe).every(([k,v])=>inventory[k]>=v)){toast('Yeterli ham madde yok.');return}
+ for(const [k,v] of Object.entries(recipe))inventory[k]-=v;
+ inventory[part]=true;persist();updateUI();toast(part.toUpperCase()+' üretildi!');
+}
+document.querySelector('#craftBattery').onclick=()=>craftPart('battery',{metal:2,wire:2});
+document.querySelector('#craftGearbox').onclick=()=>craftPart('gearbox',{metal:3,wire:1});
+document.querySelector('#craftBrakes').onclick=()=>craftPart('brakes',{metal:1,rubber:2});
+document.querySelector('#craftEcu').onclick=()=>craftPart('ecu',{metal:1,wire:3});
+document.querySelector('#buildBtn').onclick=()=>{if(['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'].every(k=>inventory[k]))buildCar();else toast('Önce 8 bileşeni tamamla.');};document.querySelector('#driveBtn').onclick=()=>{if(driving)exitDrive();else if(built)enterDrive()};document.querySelector('#startBtn').onclick=()=>document.querySelector('#intro').style.display='none';
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&!driving){let p=pickups.filter(p=>!p.got).sort((a,b)=>a.group.position.distanceTo(player.position)-b.group.position.distanceTo(player.position))[0];if(p&&p.group.position.distanceTo(player.position)<3.1){p.got=true;if(p.material)inventory[p.type]++;else inventory[p.type]=true;p.group.visible=false;persist();updateUI();toast((p.material?p.type==='metal'?'Hurda metal':p.type==='wire'?'Kablo':'Kauçuk':types[p.index][1])+' toplandı!')}else toast('Yakınında toplanabilir parça yok.')}if(e.key.toLowerCase()==='g'&&built){if(driving)exitDrive();else enterDrive()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);let target;
 if(driving&&car){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);carSpeed+=(f*13*dt);carSpeed*=Math.pow(.985,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,-7,17);carYaw+=steer*dt*(.9+Math.abs(carSpeed)*.09)*(carSpeed<0?-1:1);car.rotation.y=carYaw;car.position.x+=Math.sin(carYaw)*carSpeed*dt;car.position.z+=Math.cos(carYaw)*carSpeed*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-39,39);car.position.z=THREE.MathUtils.clamp(car.position.z,-39,39);target=car.position}
 else{let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let v=keys.shift?10:6.5;let l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39);if(dx||dz)player.rotation.y=Math.atan2(dx,dz);target=player.position}
