@@ -108,6 +108,14 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  .joystick-base{width:100px;height:100px}
  .joystick-stick{width:44px;height:44px}
 }
+
+/* Başlangıç araç seçim ekranı */
+.garage-select{width:min(760px,100%);max-height:94dvh;overflow:auto;padding:clamp(16px,3vw,28px)}
+.garage-select h2{font-size:clamp(22px,4vw,30px)}.car-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:18px 0 12px}
+.car-choice{min-width:0;padding:10px 7px;background:#22282c;color:#f4f5f5;border:1px solid #424b50;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;transition:.15s}
+.car-choice.selected{border:2px solid #ff6b00;background:#35251b;box-shadow:0 0 0 2px #ff6b0033}.car-art{height:75px;width:100%;display:grid;place-items:center;font-size:47px;border-radius:7px;background:linear-gradient(145deg,#343d42,#171b1e)}
+.car-choice b{font-size:12px}.car-choice small{font-size:10px;color:#aeb6bb;line-height:1.3}.selected-note{font-size:11px;color:#ff9a52;font-weight:800;text-align:center}
+@media(max-width:650px){.garage-select{padding:14px}.car-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.car-choice{padding:7px 5px;gap:4px}.car-art{height:52px;font-size:34px}.car-choice b{font-size:11px}.car-choice small{font-size:9px}.car-grid .car-choice:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -156,7 +164,13 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  </div>
 </div>
 
-<div class="overlay" id="intro"><div class="dialog"><div class="eyebrow">DELTAXCAR / PLAYABLE PROTOTYPE</div><h2>Garajına hoş geldin.</h2><p>Parçaları topla, ham maddelerden eksik bileşenleri üret ve aracını kendi garajında adım adım monte et. Hazır olduğunda test sürüşüne çık. Bu prototipte hedefin dört parçayı da toplamak.</p><button class="primary" id="startBtn" type="button" onclick="document.getElementById('intro').style.display='none';document.getElementById('bootStatus').style.display='block';document.getElementById('bootStatus').textContent='OYUN YÜKLENİYOR...';setTimeout(function(){if(!document.querySelector('#game canvas'))document.getElementById('bootStatus').textContent='3D oyun yüklenemedi. İnternet bağlantını kontrol et.';else document.getElementById('bootStatus').style.display='none'},5000)">SAHAYA GİR →</button></div></div>
+<div class="overlay" id="intro"><div class="dialog garage-select"><div class="eyebrow">DELTAXCAR / ARAÇ SEÇİMİ</div><h2>Hangi araçla başlayacaksın?</h2><p>Beş farklı modelden birini seç. Garajda toplayacağın parçalar ve montajın bu araca göre şekillenecek.</p><div class="car-grid">
+<button class="car-choice selected" data-model="sedan"><span class="car-art sedan-art">🚘</span><b>Şehir Sedanı</b><small>Dengeli • Günlük kullanım</small></button>
+<button class="car-choice" data-model="sport"><span class="car-art sport-art">🏎️</span><b>Sport Coupe</b><small>Alçak • Hız odaklı</small></button>
+<button class="car-choice" data-model="pickup"><span class="car-art pickup-art">🛻</span><b>Pickup</b><small>Geniş kasa • Güçlü görünüm</small></button>
+<button class="car-choice" data-model="offroad"><span class="car-art offroad-art">🚙</span><b>Off-road 4x4</b><small>Yüksek • Büyük tekerlekler</small></button>
+<button class="car-choice" data-model="van"><span class="car-art van-art">🚐</span><b>Panelvan</b><small>Uzun gövde • Geniş hacim</small></button>
+</div><div class="selected-note" id="selectedModelNote">Seçilen: Şehir Sedanı</div><button class="primary" id="startBtn" type="button">BU ARAÇLA BAŞLA →</button></div></div>
 <script>
 /* Açılış ekranı, Three.js modülü yüklenemese bile dokunmayla kapanabilsin. */
 document.getElementById('startBtn').addEventListener('click', function () {
@@ -172,6 +186,11 @@ document.getElementById('startBtn').addEventListener('click', function () {
     }
   }, 5000);
 });
+const carNames={sedan:'Şehir Sedanı',sport:'Sport Coupe',pickup:'Pickup',offroad:'Off-road 4x4',van:'Panelvan'};
+window.selectedCarModel=localStorage.getItem('deltaxcar-model')||'sedan';
+document.querySelectorAll('.car-choice').forEach(function(btn){btn.classList.toggle('selected',btn.dataset.model===window.selectedCarModel);btn.addEventListener('click',function(){window.selectedCarModel=btn.dataset.model;document.querySelectorAll('.car-choice').forEach(b=>b.classList.toggle('selected',b===btn));document.getElementById('selectedModelNote').textContent='Seçilen: '+carNames[window.selectedCarModel];});});
+document.getElementById('selectedModelNote').textContent='Seçilen: '+(carNames[window.selectedCarModel]||carNames.sedan);
+document.getElementById('startBtn').addEventListener('click',function(){localStorage.setItem('deltaxcar-model',window.selectedCarModel);});
 window.addEventListener('error', function (event) {
   var s = document.getElementById('bootStatus');
   if (s) { s.style.display = 'block'; s.textContent = 'OYUN HATASI: ' + (event.message || 'Bilinmeyen hata') + (event.lineno ? ' (satır ' + event.lineno + ')' : ''); }
@@ -323,10 +342,11 @@ box(-5.5,.08,-2.8,1.2,.08,7,dark,garageGroup);box(5.5,.08,-2.8,1.2,.08,7,dark,ga
 box(-6.4,.65,-4.6,1.1,1.3,.65,blue,garageGroup);box(-6.4,1.35,-4.6,1.2,.12,.75,metal,garageGroup);
 for(let y=.35;y<1.2;y+=.35)box(-5.82,y,-4.6,.035,.04,.5,orange,garageGroup);
 const garageSign=makeSign('DELTAXCAR GARAGE',-31,4.5,-23.95);garageSign.scale.set(7,1.35,1);
+let selectedModel=window.selectedCarModel||localStorage.getItem('deltaxcar-model')||'sedan';
 let assemblyAnimations=[];
 let inventory={engine:false,chassis:false,wheels:false,body:false,battery:false,gearbox:false,brakes:false,ecu:false,metal:0,wire:0,rubber:0};let built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
 const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(!inventory.engine){inventory.chassis=false;inventory.wheels=false;inventory.body=false;}else if(!inventory.chassis){inventory.wheels=false;inventory.body=false;}else if(!inventory.wheels){inventory.body=false;}if(built)buildCar(false);pickups.forEach(p=>{if(!p.material&&inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
-function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built}))}
+function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built,selectedModel}))}
 function updateUI(){
  const req=['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'],n=req.filter(k=>inventory[k]).length;
  document.querySelector('#progress').style.width=(n/8*100)+'%';
@@ -354,12 +374,27 @@ function updateUI(){
 function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 function buildCar(show=true){
  built=true;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);car.position.set(-31,0,-31);
- const frame=new THREE.Group();car.add(frame);box(0,.48,0,2.5,.22,1.35,dark,frame);box(-.9,.55,0,.12,.22,1.4,metal,frame);box(.9,.55,0,.12,.22,1.4,metal,frame);
- const enginePart=new THREE.Group();car.add(enginePart);box(0,.78,-.35,.82,.48,.72,metal,enginePart);box(0,1.04,-.35,.58,.12,.55,dark,enginePart);for(let a=-1;a<=1;a++)box(a*.23,.8,.02,.1,.36,.1,orange,enginePart);
- const wheelPart=new THREE.Group();car.add(wheelPart);for(let x of [-.92,.92])for(let z of [-.67,.67]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,20),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);w.castShadow=true;wheelPart.add(w);cylinder(x,.42,z+.15,.18,.18,.03,metal,wheelPart,12)}
- const bodyPart=new THREE.Group();car.add(bodyPart);box(0,.72,0,2.5,.34,1.35,orange,bodyPart);box(0,1.08,-.1,1.25,.58,1.05,blue,bodyPart);box(0,1.39,-.1,1.12,.06,.9,mat(0x9db6c0,.2),bodyPart);box(0,.55,-.76,2.3,.18,.08,dark,bodyPart);
+ const specs={
+  sedan:{length:2.5,width:1.35,wheelX:.92,wheelZ:.67,wheelR:.42,baseY:.48,roofY:1.08,roofL:1.25,roofH:.58,roofW:1.05,bed:false,raised:false},
+  sport:{length:2.65,width:1.42,wheelX:.98,wheelZ:.7,wheelR:.39,baseY:.42,roofY:.91,roofL:1.42,roofH:.38,roofW:1.08,bed:false,raised:false},
+  pickup:{length:2.9,width:1.48,wheelX:1.08,wheelZ:.72,wheelR:.45,baseY:.52,roofY:1.12,roofL:.95,roofH:.58,roofW:1.08,bed:true,raised:false},
+  offroad:{length:2.75,width:1.55,wheelX:1.02,wheelZ:.78,wheelR:.53,baseY:.58,roofY:1.28,roofL:1.35,roofH:.62,roofW:1.18,bed:false,raised:true},
+  van:{length:2.85,width:1.5,wheelX:1.05,wheelZ:.73,wheelR:.44,baseY:.52,roofY:1.2,roofL:2.05,roofH:.78,roofW:1.28,bed:false,raised:false}
+ };
+ const q=specs[selectedModel]||specs.sedan;
+ const frame=new THREE.Group();car.add(frame);box(0,q.baseY,0,q.length,.22,q.width,dark,frame);box(-q.wheelX*.92,.55,0,.12,.22,q.width,metal,frame);box(q.wheelX*.92,.55,0,.12,.22,q.width,metal,frame);
+ const enginePart=new THREE.Group();car.add(enginePart);box(0,.78,-q.length*.14,.82,.48,.72,metal,enginePart);box(0,1.04,-q.length*.14,.58,.12,.55,dark,enginePart);for(let a=-1;a<=1;a++)box(a*.23,.8,.02,.1,.36,.1,orange,enginePart);
+ const wheelPart=new THREE.Group();car.add(wheelPart);for(let x of [-q.wheelX,q.wheelX])for(let z of [-q.wheelZ,q.wheelZ]){let w=new THREE.Mesh(new THREE.CylinderGeometry(q.wheelR,q.wheelR,.3,20),rubber);w.rotation.z=Math.PI/2;w.position.set(x,q.wheelR,z);w.castShadow=true;wheelPart.add(w);cylinder(x,q.wheelR,z+.16,q.wheelR*.42,q.wheelR*.42,.035,metal,wheelPart,12)}
+ const bodyPart=new THREE.Group();car.add(bodyPart);
+ const paint=selectedModel==='sport'?mat(0xd51d24,.38,.25):selectedModel==='offroad'?mat(0x6e8b55,.58):selectedModel==='pickup'?mat(0x315b83,.5):selectedModel==='van'?mat(0xd8d9d4,.6):orange;
+ box(0,q.baseY+.24,0,q.length,.34,q.width,paint,bodyPart);
+ box(0,q.roofY,selectedModel==='pickup'?-.28:0,q.roofL,q.roofH,q.roofW,blue,bodyPart);
+ box(0,q.roofY+q.roofH*.52,selectedModel==='pickup'?-.28:0,q.roofL*.88,.06,q.roofW*.86,mat(0x9db6c0,.2),bodyPart);
+ box(0,q.baseY+.12,-q.length*.51,q.length*.9,.18,.08,dark,bodyPart);
+ if(q.bed){box(0,q.baseY+.52,q.length*.31,q.length*.38,.12,q.width*.86,dark,bodyPart);for(const z of [q.width*.42,-q.width*.42])box(0,q.baseY+.72,q.length*.31,q.length*.4,.35,.08,paint,bodyPart)}
+ if(q.raised){box(0,q.roofY+q.roofH*.55,0,q.roofL*1.08,.1,q.roofW*1.04,dark,bodyPart);for(const x of [-.55,.55])box(x,q.roofY+q.roofH*.7,-.15,.08,.5,.08,metal,bodyPart)}
  const parts=[frame,enginePart,wheelPart,bodyPart];
- if(show){assemblyAnimations=[];const starts=[new THREE.Vector3(0,2.8,0),new THREE.Vector3(0,2.3,-.35),new THREE.Vector3(0,1.9,0),new THREE.Vector3(0,3.4,0)];parts.forEach((part,i)=>{part.position.copy(starts[i]);part.scale.setScalar(.12);assemblyAnimations.push({part,from:starts[i].clone(),duration:1.05,delay:i*.85,elapsed:0})});toast('Montaj başladı: parçalar sırayla araca takılıyor!')}
+ if(show){assemblyAnimations=[];const starts=[new THREE.Vector3(0,2.8,0),new THREE.Vector3(0,2.3,-.35),new THREE.Vector3(0,1.9,0),new THREE.Vector3(0,3.4,0)];parts.forEach((part,i)=>{part.position.copy(starts[i]);part.scale.setScalar(.12);assemblyAnimations.push({part,from:starts[i].clone(),duration:1.05,delay:i*.85,elapsed:0})});toast('Montaj başladı: '+({sedan:'Şehir Sedanı',sport:'Sport Coupe',pickup:'Pickup',offroad:'Off-road 4x4',van:'Panelvan'}[selectedModel])+' kuruluyor!')}
  else{parts.forEach(part=>{part.position.set(0,0,0);part.scale.setScalar(1)});assemblyAnimations=[]}
  car.visible=true;persist();updateUI();if(show)document.querySelector('#buildBtn').disabled=true;
 }
