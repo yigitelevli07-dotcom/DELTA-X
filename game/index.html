@@ -186,7 +186,11 @@ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,160);camer
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdce8ed,0x343b38,2));const sun=new THREE.DirectionalLight(0xffe3c2,2.4);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const groundMat=mat(0x68716c),concrete=mat(0x777c7b),dark=mat(0x252a2c),orange=mat(0xff6b00,.55),rust=mat(0x8d4b2c),metal=mat(0x9aa3a5,.35,.7),rubber=mat(0x17191a),blue=mat(0x31505c);
+function makeSurfaceTexture(base,fleck,count=1800,scratches=false){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<count;i++){ctx.globalAlpha=.035+Math.random()*.16;ctx.fillStyle=fleck;ctx.fillRect(Math.random()*512,Math.random()*512,scratches?2+Math.random()*34:1+Math.random()*4,scratches?1+Math.random()*2:1+Math.random()*4)}if(scratches){for(let i=0;i<45;i++){ctx.globalAlpha=.06;ctx.strokeStyle='#d8d0bd';ctx.beginPath();let x=Math.random()*512,y=Math.random()*512;ctx.moveTo(x,y);ctx.lineTo(x+10+Math.random()*55,y+Math.random()*4);ctx.stroke()}}ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
+const groundMat=new THREE.MeshStandardMaterial({map:makeSurfaceTexture('#62665f','#c4b99a',2600),roughness:1});groundMat.map.repeat.set(9,9);
+const concrete=new THREE.MeshStandardMaterial({map:makeSurfaceTexture('#777b79','#343b3b',1900,true),roughness:.95});concrete.map.repeat.set(4,4);
+const asphalt=new THREE.MeshStandardMaterial({map:makeSurfaceTexture('#292e30','#a5a09a',2400,true),roughness:.98});asphalt.map.repeat.set(5,18);
+const dark=mat(0x252a2c),orange=mat(0xff6b00,.55),rust=new THREE.MeshStandardMaterial({color:0x8d4b2c,map:makeSurfaceTexture('#8d4b2c','#251b17',900,true),roughness:.94}),metal=mat(0x9aa3a5,.35,.7),rubber=mat(0x17191a),blue=mat(0x31505c);
 function box(x,y,z,sx,sy,sz,material,group=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
 function cylinder(x,y,z,r1,r2,h,material,group=scene,segments=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
 box(0,-.35,0,100,.6,100,groundMat);
@@ -196,10 +200,25 @@ for(let x=-42;x<=42;x+=6){box(x,1,-43,5.8,2,.45,dark);box(x,2.1,-43,5.8,.12,.5,o
 box(-24,2,-29,20,4,10,concrete);box(-24,4.1,-29,20,.3,10,dark);box(-24,2.5,-23.8,8,3,.15,dark);
 for(let i=0;i<4;i++){box(-31+i*4,2.1,-23.65,2.2,2.6,.12,orange)}
 // roads / lanes
-box(0,.005,0,12,.02,100,concrete);for(let z=-42;z<43;z+=7)box(0,.025,z, .18,.025,3,mat(0xd5d1b8));
+box(0,.005,0,12,.02,100,asphalt);for(let z=-42;z<43;z+=7)box(0,.025,z,.16,.025,3,mat(0xd5d1b8));for(const x of [-6.2,6.2])box(x,.035,0,.22,.07,100,concrete);for(let z=-46;z<=46;z+=4)box(0,.028,z,.12,.018,1.6,mat(0xb9b4a6));
 // junk piles and barrels
 for(let i=0;i<15;i++){let x=(Math.random()-.5)*65,z=(Math.random()-.5)*65;if(Math.abs(x)<10&&Math.abs(z)<12)continue;let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(0,.5,0,1.8,1,1.2,i%2?rust:dark,g);box(.1,1.05,.1,1.1,.15,.8,metal,g);cylinder(.8,.55,.45,.32,.32,1.1,orange,g)}
 // player
+// Yeni keşif alanları: boya kabini, yakıt-servis noktası ve parça ayıklama sahası
+function makeSign(text,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#11191d';q.fillRect(0,0,512,128);q.strokeStyle='#ff6b00';q.lineWidth=8;q.strokeRect(5,5,502,118);q.fillStyle='#f4f4f1';q.font='900 48px Arial';q.textAlign='center';q.fillText(text,256,80);const t=new THREE.CanvasTexture(c);const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));o.scale.set(7,1.75,1);o.position.set(x,y,z);scene.add(o)}
+function addWorkshop(x,z,w,d,color,sign){box(x,2,z,w,4,d,color);box(x,4.08,z,w+.35,.22,d+.35,dark);box(x,1.55,z+d/2+.08,w*.48,3.1,.18,dark);box(x,3.25,z+d/2+.19,w*.48,.12,.12,orange);for(let i=0;i<3;i++)box(x-w*.3+i*w*.3,2.7,z-d/2-.08,.12,1.2,.12,metal);makeSign(sign,x,5.1,z+d/2+.25)}
+addWorkshop(25,-27,17,12,mat(0x46545a),'BOYA / KAPORTA');
+box(25,2.1,-20.7,8,4.1,.22,orange);box(25,4.2,-20.7,17,.25,.35,dark);for(let x=18;x<=32;x+=7)box(x,2.1,-20.5,.18,4,.18,metal);
+for(let x=20;x<=30;x+=5)box(x,3.9,-27,.12,.08,8,mat(0xffd6a0));
+addWorkshop(29,26,15,10,mat(0x4c5050),'YAKIT / SERVİS');
+box(29,4.4,34,18,.35,8,orange);box(21,2.2,34,.35,4,.35,metal);box(37,2.2,34,.35,4,.35,metal);
+for(const x of [25,33]){box(x,.75,31,1.3,1.5,1.1,dark);box(x,1.55,31,1.05,.16,.8,mat(0xd8d8d0));cylinder(x,.45,31.7,.08,.08,.8,orange)}
+addWorkshop(-28,24,17,11,mat(0x555044),'PARÇA AYIKLAMA');
+for(let i=0;i<5;i++){cylinder(-33+i*2.4,.65,31,.55,.55,1.3,i%2?rust:dark);cylinder(-33+i*2.4,1.32,31,.56,.56,.08,metal)}
+for(const [x,z] of [[-36,4],[-35,7],[35,-7],[37,-4]])for(let j=0;j<3;j++){const t=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,8,18),rubber);t.rotation.x=Math.PI/2;t.position.set(x,.2+j*.32,z);scene.add(t)}
+function lamp(x,z){cylinder(x,3.1,z,.09,.12,6,dark);box(x,6.1,z,.65,.16,.35,mat(0xe9d8a8));const l=new THREE.PointLight(0xffd39b,18,13,2);l.position.set(x,5.8,z);scene.add(l)}
+for(const [x,z] of [[-15,-34],[15,-35],[-38,20],[39,18]])lamp(x,z);
+for(let i=0;i<8;i++){box(-17+i*1.1,.18,18,1,.28,.7,rust);box(-17+i*1.1,.38,18,.9,.12,.6,metal)}
 const player=new THREE.Group();scene.add(player);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.65,4,8),blue);torso.position.y=.8;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),mat(0xc99b78));head.position.y=1.48;player.add(head);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.27,12,8,0,Math.PI*2,0,Math.PI/2),orange);helmet.position.y=1.55;player.add(helmet);player.position.set(0,0,8);
 const types=[['engine','Motor',0x8b9699],['chassis','Şasi',0x4b555a],['wheels','Tekerlek seti',0x242627],['body','Kaporta',0xc65a20]];
 const pickups=[];const spots=[[-12,4],[16,-8],[10,22],[-19,-14]];
