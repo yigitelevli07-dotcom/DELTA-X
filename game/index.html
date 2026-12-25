@@ -221,6 +221,7 @@ const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x899398);scene.fog=new THREE.Fog(0x899398,42,145);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,350);camera.position.set(0,25,25);camera.lookAt(0,0,0);
 let cameraMode='third',cameraZoom=1;
+const cameraLookCurrent=new THREE.Vector3(0,0,0),cameraPositionGoal=new THREE.Vector3(),cameraLookGoal=new THREE.Vector3();
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdce8ed,0x343b38,2));const sun=new THREE.DirectionalLight(0xffe3c2,2.4);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -352,6 +353,11 @@ const brim=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.035,24),orange);br
 for(const x of [-.095,.095]){const brow=box(x,1.785,.218,.105,.025,.035,hair,player);const eye=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),dark);eye.position.set(x,1.73,.222);player.add(eye)}
 const mouth=box(0,1.595,.235,.105,.018,.018,rust,player);
 const chinStrap=new THREE.Mesh(new THREE.TorusGeometry(.235,.012,6,20,Math.PI),dark);chinStrap.rotation.x=Math.PI/2;chinStrap.position.set(0,1.75,0);player.add(chinStrap);
+// Yüksek görünürlüklü iş yeleği, dikişler ve kumaş panelleri
+const vest=mat(0xd96b18,.92),vestEdge=mat(0x252d30,.9);
+const vestFront=box(0,1.06,.258,.39,.56,.035,vest,player);
+for(const x of [-.145,.145]){box(x,1.08,.282,.035,.55,.018,reflect,player);box(x,1.29,.29,.09,.12,.025,vestEdge,player)}
+for(const y of [.79,1.34])box(0,y,.285,.36,.025,.018,vestEdge,player);
 // Tulumun cepleri, fermuarı ve reflektör şeritleri
 box(0,1.08,.252,.035,.48,.025,metal,player);
 for(const x of [-.19,.19]){box(x,1.05,.235,.18,.2,.035,blue,player);box(x,1.18,.258,.19,.035,.025,reflect,player);box(x,.72,.19,.16,.22,.035,dark,player);box(x,.93,.258,.16,.018,.018,metal,player)}
@@ -559,13 +565,20 @@ function drawMap(){
  const w=mapCanvas.width,h=mapCanvas.height,cx=w/2,cy=h/2,scale=w/160,actor=driving&&car?car:player;
  mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle="#75816e";mapCtx.fillRect(0,0,w,h);
  mapCtx.save();mapCtx.translate(cx,cy);mapCtx.scale(scale,scale);
- // Şehir dokusu, mahalle blokları ve kaldırımlar
- mapCtx.fillStyle="#526c4c";
- for(const [x,z,bw,bh] of [[-54,-53,20,17],[0,-53,24,17],[53,-53,20,17],[-54,0,20,25],[0,0,24,25],[53,0,20,25],[-54,53,20,17],[0,53,24,17],[53,53,20,17]])mapCtx.fillRect(x-bw/2,z-bh/2,bw,bh);
- mapCtx.fillStyle="#b9b8aa";for(const x of [-42,42])mapCtx.fillRect(x-2,-78,4,156);for(const z of [-42,42])mapCtx.fillRect(-78,z-2,156,4);
- mapCtx.fillStyle="#3b4142";mapCtx.fillRect(-6,-80,12,160);mapCtx.fillRect(-80,-6,160,12);mapCtx.fillRect(-42,-2.5,84,5);mapCtx.fillRect(-2.5,-42,5,84);
- mapCtx.fillStyle="#d0cec2";for(const x of [-8,8])mapCtx.fillRect(x-1,-78,2,156);for(const z of [-8,8])mapCtx.fillRect(-78,z-1,156,2);
- mapCtx.strokeStyle="#d7d2b8";mapCtx.lineWidth=.13;mapCtx.setLineDash([1.3,1.5]);mapCtx.beginPath();mapCtx.moveTo(0,-78);mapCtx.lineTo(0,78);mapCtx.moveTo(-78,0);mapCtx.lineTo(78,0);mapCtx.stroke();mapCtx.setLineDash([]);
+ // Gerçekçi şehir planı: asfalt yollar, kaldırım taşları, şeritler ve yeşil cepler
+ mapCtx.fillStyle="#68765d";mapCtx.fillRect(-80,-80,160,160);
+ mapCtx.fillStyle="#526b49";
+ for(const [x,z,bw,bh] of [[-54,-53,30,27],[0,-53,30,27],[54,-53,30,27],[-54,0,30,31],[0,0,30,31],[54,0,30,31],[-54,53,30,27],[0,53,30,27],[54,53,30,27]]){mapCtx.fillRect(x-bw/2,z-bh/2,bw,bh);mapCtx.strokeStyle="#8ca078";mapCtx.lineWidth=.35;mapCtx.strokeRect(x-bw/2,z-bh/2,bw,bh)}
+ // Ana arterler ve sanayi iç yolları
+ mapCtx.fillStyle="#b8b6aa";for(const x of [-42,42])mapCtx.fillRect(x-2.2,-80,4.4,160);for(const z of [-42,42])mapCtx.fillRect(-80,z-2.2,160,4.4);
+ mapCtx.fillStyle="#343b3e";mapCtx.fillRect(-6,-80,12,160);mapCtx.fillRect(-80,-6,160,12);mapCtx.fillRect(-42,-2.5,84,5);mapCtx.fillRect(-2.5,-42,5,84);
+ mapCtx.fillStyle="#c9c6b9";for(const x of [-8,8])mapCtx.fillRect(x-.9,-80,1.8,160);for(const z of [-8,8])mapCtx.fillRect(-80,z-.9,160,1.8);
+ mapCtx.strokeStyle="#e4dfc9";mapCtx.lineWidth=.22;mapCtx.setLineDash([2.2,2]);mapCtx.beginPath();mapCtx.moveTo(0,-78);mapCtx.lineTo(0,78);mapCtx.moveTo(-78,0);mapCtx.lineTo(78,0);mapCtx.stroke();mapCtx.setLineDash([]);
+ // Kaldırım derzleri ve yaya geçitleri
+ mapCtx.strokeStyle="#e1ded1";mapCtx.lineWidth=.18;for(const x of [-44,-40,40,44]){mapCtx.beginPath();mapCtx.moveTo(x,-78);mapCtx.lineTo(x,78);mapCtx.stroke()}for(const z of [-44,-40,40,44]){mapCtx.beginPath();mapCtx.moveTo(-78,z);mapCtx.lineTo(78,z);mapCtx.stroke()}
+ mapCtx.fillStyle="#e9e5d7";for(let n=-3;n<=3;n++)for(const x of [-7.1,7.1])mapCtx.fillRect(x-.38,n*1.05-.32,.76,.64);
+ // Park cepleri, çim alanları ve ağaç kümeleri
+ for(const [x,z] of [[-54,-53],[0,-53],[54,-53],[-54,0],[54,0],[-54,53],[0,53],[54,53]]){mapCtx.fillStyle="#71965b";mapCtx.fillRect(x-5,z-4,10,8);mapCtx.fillStyle="#9fbd78";for(let n=0;n<5;n++){mapCtx.beginPath();mapCtx.arc(x-3.5+n*1.7,z+(n%2?1.7:-1.5),.65,0,Math.PI*2);mapCtx.fill()}}
  // Garaj ve sanayi alanı
  mapCtx.fillStyle="#ff6b00";mapCtx.fillRect(-35,-35,8,8);mapCtx.fillStyle="#f4e5d4";mapCtx.font="2.3px sans-serif";mapCtx.fillText("GARAJ",-35,-36.5);
  mapCtx.fillStyle="#8c9698";for(const p of pickups){if(!p.got){mapCtx.beginPath();mapCtx.arc(p.group.position.x,p.group.position.z,1.05,0,Math.PI*2);mapCtx.fill()}}
@@ -586,14 +599,18 @@ if(target){
  const actor=driving&&car?car:player, yaw=actor.rotation.y||0, mobileView=matchMedia('(pointer:coarse)').matches;
  if(cameraMode==='first'){
   const eyeY=driving?1.22:1.62,forward=driving?19:18;
-  const eye=new THREE.Vector3(target.x+Math.sin(yaw)*.12,eyeY,target.z+Math.cos(yaw)*.12);
-  const look=new THREE.Vector3(target.x+Math.sin(yaw)*forward,eyeY-.03,target.z+Math.cos(yaw)*forward);
-  camera.position.lerp(eye,1-Math.pow(.001,dt));camera.lookAt(look);
+  cameraPositionGoal.set(target.x+Math.sin(yaw)*.12,eyeY,target.z+Math.cos(yaw)*.12);
+  cameraLookGoal.set(target.x+Math.sin(yaw)*forward,eyeY-.03,target.z+Math.cos(yaw)*forward);
  }else{
   const base=mobileView?12.5:24,back=mobileView?11.5:22,zoom=cameraZoom;
-  const desired=new THREE.Vector3(target.x-Math.sin(yaw)*back*zoom,base*zoom,target.z-Math.cos(yaw)*back*zoom);
-  camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,.85*zoom,target.z);
+  cameraPositionGoal.set(target.x-Math.sin(yaw)*back*zoom,base*zoom,target.z-Math.cos(yaw)*back*zoom);
+  cameraLookGoal.set(target.x,.85*zoom,target.z);
  }
+ // Konum ve bakış hedefini birlikte yumuşat: kamera modu değişirken görüntü sıçramaz.
+ const cameraEase=1-Math.exp(-dt*5.5);
+ camera.position.lerp(cameraPositionGoal,cameraEase);
+ cameraLookCurrent.lerp(cameraLookGoal,cameraEase);
+ camera.lookAt(cameraLookCurrent);
 }
 pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+Math.sin(performance.now()*.002+p.index)*.12}});drawMap();renderer.render(scene,camera)}
 
