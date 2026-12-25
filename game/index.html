@@ -141,7 +141,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  <div id="saveNote" style="font-size:10px;color:#737d83;margin-top:10px">İlerlemen bu cihazda otomatik kaydedilir.</div>
 </aside>
 <div class="help"><div id="hint">Parçaların yanına yaklaş ve <b>E</b> tuşuna bas.</div><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hareket &nbsp; <kbd>E</kbd> parça al &nbsp; <kbd>SHIFT</kbd> koş</div></div>
-<div class="toast" id="toast"></div>\n<canvas id="mapCanvas" aria-label="Harita"></canvas>
+<div class="toast" id="toast"></div>
+<canvas id="mapCanvas" aria-label="Harita"></canvas>
 <div id="rotateNotice" style="display:none;position:fixed;inset:0;z-index:30;background:#101214;color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px;font:600 17px system-ui">
   <div><div style="font-size:58px;margin-bottom:16px">↻</div><div style="color:#ff6b00;font-weight:900;letter-spacing:2px">DELTAXCAR</div><p>Oyunu oynamak için telefonunu yatay konuma çevir.</p><div style="font-size:12px;color:#9aa2a8">Oyun yatay ekran için optimize edilmiştir.</div></div>
 </div>
@@ -314,7 +315,8 @@ function collectNearby(){
  toast((p.material?p.type==='metal'?'Hurda metal':p.type==='wire'?'Kablo':'Kauçuk':types[p.index][1])+' toplandı!');
 }
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&!driving)collectNearby();if(e.key.toLowerCase()==='g'&&built){if(driving)exitDrive();else enterDrive()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const mapCanvas=document.querySelector("#mapCanvas"),mapCtx=mapCanvas.getContext("2d");mapCanvas.width=256;mapCanvas.height=256;\nfunction drawMap(){
+const mapCanvas=document.querySelector("#mapCanvas"),mapCtx=mapCanvas.getContext("2d");mapCanvas.width=256;mapCanvas.height=256;
+function drawMap(){
  const w=mapCanvas.width,h=mapCanvas.height,cx=w/2,cy=h/2,scale=w/100,actor=driving&&car?car:player;
  mapCtx.clearRect(0,0,w,h);mapCtx.fillStyle="#182124";mapCtx.fillRect(0,0,w,h);
  mapCtx.save();mapCtx.translate(cx,cy);mapCtx.scale(scale,scale);mapCtx.translate(-actor.position.x,-actor.position.z);
