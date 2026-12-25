@@ -52,12 +52,14 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
   .topbar{top:6px;left:9px;right:9px}
   .brand{padding:5px 9px;font-size:12px}
   .status{padding:5px 8px;font-size:9px}
-  .panel{top:49px;right:9px;bottom:auto;width:190px;padding:8px;max-height:calc(100dvh - 58px);overflow:auto}
+  /* Görev listesi sol üstte, kompakt ve dikey */
+  .panel{top:48px;left:9px;right:auto;bottom:auto;width:190px;padding:8px;max-height:calc(100dvh - 58px);overflow:auto}
   .panel h1{font-size:14px;margin:3px 0 6px}
   .panel .eyebrow{font-size:8px}
   .panel>div:nth-child(3){font-size:9px!important}
   .meter{margin:5px 0 7px}
-  .part{padding:3px 0;font-size:10px}
+  .part{display:flex;flex-direction:row;justify-content:space-between;align-items:center;padding:5px 4px;margin:2px 0;background:#252b2f;border:1px solid #3a4248;border-radius:5px;font-size:10px}
+  .part strong{color:#ff9a52}
   .primary,.secondary{padding:6px;font-size:10px;margin-top:5px}
   .touch-pad{left:12px;bottom:10px;transform:scale(.78);transform-origin:bottom left}
   .touch-actions{right:14px;bottom:12px;gap:7px}
@@ -177,7 +179,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCa
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);let target;
 if(driving&&car){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);carSpeed+=(f*13*dt);carSpeed*=Math.pow(.985,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,-7,17);carYaw+=steer*dt*(.9+Math.abs(carSpeed)*.09)*(carSpeed<0?-1:1);car.rotation.y=carYaw;car.position.x+=Math.sin(carYaw)*carSpeed*dt;car.position.z+=Math.cos(carYaw)*carSpeed*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-39,39);car.position.z=THREE.MathUtils.clamp(car.position.z,-39,39);target=car.position}
 else{let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let v=keys.shift?10:6.5;let l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39);if(dx||dz)player.rotation.y=Math.atan2(dx,dz);target=player.position}
-if(target){let desired=new THREE.Vector3(target.x+0,24,target.z+22);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,0,target.z)}
+if(target){const mobileView=matchMedia('(pointer:coarse)').matches;let desired=mobileView?new THREE.Vector3(target.x,12.5,target.z+11.5):new THREE.Vector3(target.x,24,target.z+22);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x, mobileView?0.8:0, target.z)}
 pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+Math.sin(performance.now()*.002+p.index)*.12}});ring.rotation.z+=dt*.25;renderer.render(scene,camera)}
 
 // Touch controls: hold directional pads to move/steer, tap action to collect.
