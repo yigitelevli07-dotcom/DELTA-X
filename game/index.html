@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>DELTAXCAR — Hurda Sahası</title>
 <meta name="description" content="DELTAXCAR MVP: Hurda topla, aracını kur ve test sürüşüne çık.">
 <style>
@@ -134,7 +137,7 @@ document.querySelector('#touchAction').addEventListener('pointerdown',e=>{e.prev
 document.querySelector('#touchMode').addEventListener('pointerdown',e=>{e.preventDefault();if(!built){toast('Önce dört parçayı topla ve aracı oluştur.');return}if(driving)exitDrive();else enterDrive()});
 function syncTouchLabels(){document.querySelector('#touchAction').textContent=driving?'KLAXON':'PARÇA AL';document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';}
 const oldUpdateUI=updateUI;
-\nloop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 updateUI();
 </script>
 </body></html>
