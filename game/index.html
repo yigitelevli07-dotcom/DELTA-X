@@ -97,6 +97,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  <div class="eyebrow">GÖREV 01</div><h1 id="panelTitle">İlk aracın</h1>
  <div class="task-note" id="taskNote">Sırayla ilerle: önce motor.</div>
  <div class="meter"><span id="progress"></span></div>
+ <div class="task-track" id="taskTrack">
  <div class="part task-item" id="task-engine"><span>• Motor</span><strong id="engineCount">0 / 1</strong></div>
  <div class="part task-item" id="task-chassis"><span>• Şasi</span><strong id="chassisCount">0 / 1</strong></div>
  <div class="part task-item" id="task-wheels"><span>• Tekerlek seti</span><strong id="wheelCount">0 / 1</strong></div>
@@ -105,6 +106,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  <div class="part task-item" id="task-gearbox"><span>• Şanzıman</span><strong id="gearboxCount">0 / 1</strong></div>
  <div class="part task-item" id="task-brakes"><span>• Fren</span><strong id="brakesCount">0 / 1</strong></div>
  <div class="part task-item" id="task-ecu"><span>• ECU</span><strong id="ecuCount">0 / 1</strong></div>
+ </div>
  <div class="eyebrow" style="margin-top:8px">HAM MADDE</div>
  <div class="part"><span>Hurda metal</span><strong id="metalCount">0</strong></div>
  <div class="part"><span>Kablo</span><strong id="wireCount">0</strong></div>
@@ -224,6 +226,13 @@ function updateUI(){
  const nextBase=baseOrder.find(k=>!inventory[k]);
  for(const k of baseOrder){const el=document.querySelector('#task-'+k);if(el){el.style.opacity=inventory[k]?'1':(k===nextBase?'1':'.38');el.querySelector('span').textContent=(inventory[k]?'✓ ':k===nextBase?'➤ ':'• ')+({engine:'Motor',chassis:'Şasi',wheels:'Tekerlek seti',body:'Kaporta'}[k]);}}
  for(const k of ['battery','gearbox','brakes','ecu']){const el=document.querySelector('#task-'+k);if(el)el.style.opacity=inventory.engine?'1':'.38';}
+ const track=document.querySelector('#taskTrack');
+ if(track){
+   const taskOrder=['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'];
+   taskOrder.sort((a,b)=>Number(!!inventory[a])-Number(!!inventory[b]));
+   taskOrder.forEach(k=>{const el=document.querySelector('#task-'+k);if(el)track.appendChild(el)});
+   taskOrder.forEach(k=>{const el=document.querySelector('#task-'+k);if(el)el.classList.toggle('completed',!!inventory[k])});
+ }
  for(const id of ['Battery','Gearbox','Brakes','Ecu'])document.querySelector('#craft'+id).disabled=!inventory.engine||inventory[id.toLowerCase()];
  document.querySelector('#taskNote').textContent=nextBase?'Sıradaki: '+({engine:'Motor',chassis:'Şasi',wheels:'Tekerlek seti',body:'Kaporta'}[nextBase]):'Temel parçalar tamamlandı.';
  document.querySelector('#hint').innerHTML=driving?'Aracını sür. Garaja dönmek için <b>G</b> tuşuna bas.':'Önce motoru bul. Sonra parçaları sırayla topla.';
@@ -279,3 +288,18 @@ loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camer
 updateUI();
 </script>
 </body></html>
+<style>
+/* Kaydırılabilir görev şeridi: tamamlananlar listenin sonuna taşınır. */
+@media (orientation:landscape) and (max-width:1100px) and (max-height:700px){
+ .panel{width:min(22vw,220px)!important;max-width:220px!important;overflow:hidden!important;padding:4px!important}
+ .panel .task-track{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:3px!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;scrollbar-color:#ff6b00 #24292d;overscroll-behavior-x:contain;touch-action:pan-x!important;-webkit-overflow-scrolling:touch}
+ .panel .task-track .task-item{display:flex!important;flex:0 0 70px!important;min-width:70px!important;max-width:70px!important;min-height:32px!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:2px!important;padding:3px 5px!important;margin:0!important;border:0!important;border-right:1px solid #343a3f!important;background:#202529!important;border-radius:4px!important;font-size:8px!important;line-height:1.15!important}
+ .panel .task-track .task-item span,.panel .task-track .task-item strong{font-size:8px!important;white-space:nowrap!important}
+ .panel .task-track .task-item.completed{opacity:.58!important;background:#15191c!important}
+ .panel .task-track .task-item.completed strong{color:#7d898f!important}
+}
+@media (orientation:landscape) and (max-width:700px) and (max-height:450px){
+ .panel{width:22vw!important;min-width:110px!important;max-width:165px!important}
+ .panel .task-track .task-item{flex-basis:64px!important;min-width:64px!important;max-width:64px!important}
+}
+</style>
