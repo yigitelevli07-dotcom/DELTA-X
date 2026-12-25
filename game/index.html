@@ -52,6 +52,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
 .touch-actions{position:absolute;right:18px;bottom:28px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
 .touch-action{width:72px;height:72px;border-radius:50%;background:#ff6b00;color:#111;border:2px solid #ffad70;font-size:12px;letter-spacing:.5px}
 .touch-action.secondary-touch{width:60px;height:60px;background:#20262b;color:#fff;border:1px solid #7b858b;align-self:flex-end}
+#touchBrake{background:#9d3025;color:#fff;border-color:#e77b67;touch-action:none}
+#touchBrake:active{background:#e04d37}
 @media(max-width:800px),(pointer:coarse){body{overscroll-behavior:none}.touch-ui{display:block}.help{display:none}.panel{top:72px;bottom:auto;right:10px;width:185px;padding:10px;background:#111d}.panel h1{font-size:15px;margin-bottom:8px}.panel>div:nth-child(3){font-size:10px!important}.part{padding:5px 0;font-size:11px}.primary,.secondary{padding:9px;font-size:11px;margin-top:8px}.topbar{top:9px;left:10px;right:10px}.brand{padding:8px 10px;font-size:13px}.status{padding:8px;font-size:9px}.toast{top:65px;max-width:80%;text-align:center}.dialog{padding:20px}.dialog h2{font-size:23px}canvas{touch-action:none}}
 @media(max-width:420px){.panel{width:164px}.part{font-size:10px}.touch-pad{left:10px;bottom:15px;transform:scale(.9);transform-origin:bottom left}.touch-actions{right:12px;bottom:20px}}
 /* Landscape phone layout */
@@ -172,6 +174,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  </div>
  <div class="touch-actions">
   <button class="touch-action" id="touchAction">PARÇA AL</button>
+  <button class="touch-action secondary-touch" id="touchBrake">FREN</button>
   <button class="touch-action secondary-touch" id="touchMode">GARAJ</button>
  </div>
 </div>
@@ -426,6 +429,7 @@ box(-6.4,.65,-4.6,1.1,1.3,.65,blue,garageGroup);box(-6.4,1.35,-4.6,1.2,.12,.75,m
 for(let y=.35;y<1.2;y+=.35)box(-5.82,y,-4.6,.035,.04,.5,orange,garageGroup);
 const garageSign=makeSign('DELTAXCAR GARAGE',-31,4.5,-23.95);garageSign.scale.set(7,1.35,1);
 let selectedModel=window.selectedCarModel||localStorage.getItem('deltaxcar-model')||'sedan';
+let brakeTouch=false,handbrakeTouch=false,steerVisual=0,carBodyRoll=0;
 let assemblyAnimations=[];
 let starterCar=false;
 let inventory={engine:false,chassis:false,wheels:false,body:false,battery:false,gearbox:false,brakes:false,ecu:false,metal:0,wire:0,rubber:0};let cash=1200,built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
@@ -525,7 +529,7 @@ function enterDrive(){
  document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';
  updateUI();toast('Arabaya bindin. İyi sürüşler!');
 }
-function exitDrive(){driving=false;player.visible=true;car.visible=false;player.position.set(car.position.x+2,0,car.position.z+2);document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';document.querySelector('#driveBtn').textContent='TEST SÜRÜŞÜNE ÇIK';updateUI()}
+function exitDrive(){driving=false;carSpeed=0;player.visible=true;car.visible=false;player.position.set(car.position.x+2,0,car.position.z+2);document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';document.querySelector('#driveBtn').textContent='TEST SÜRÜŞÜNE ÇIK';updateUI()}
 function craftPart(part,recipe){
  if(!inventory.engine){toast('Önce motoru bulmalısın!');return}
  if(inventory[part]){toast('Bu parça zaten üretildi.');return}
@@ -569,6 +573,7 @@ function collectNearby(){
  toast((p.material?p.type==='metal'?'Hurda metal':p.type==='wire'?'Kablo':'Kauçuk':types[p.index][1])+' toplandı!');
 }
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&!driving)collectNearby();if(e.key.toLowerCase()==='g'){if(driving)exitDrive();else if(car)enterDrive()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('blur',()=>{keys={};brakeTouch=false;handbrakeTouch=false});
 const mapCanvas=document.querySelector("#mapCanvas"),mapCtx=mapCanvas.getContext("2d");mapCanvas.width=512;mapCanvas.height=512;
 let mapExpanded=false;
 mapCanvas.addEventListener('click',()=>{mapExpanded=!mapExpanded;mapCanvas.classList.toggle('expanded',mapExpanded);mapCanvas.setAttribute('aria-label',mapExpanded?'Haritayı küçültmek için dokun':'Haritayı büyütmek için dokun')});
@@ -605,7 +610,37 @@ function drawMap(){
 }
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);let target;
 if(assemblyAnimations.length){for(const a of assemblyAnimations){a.elapsed+=dt;if(a.elapsed<a.delay)continue;const t=THREE.MathUtils.clamp((a.elapsed-a.delay)/a.duration,0,1),ease=1-Math.pow(1-t,3);a.part.position.lerpVectors(a.from,new THREE.Vector3(0,0,0),ease);a.part.scale.setScalar(.12+.88*ease)}if(assemblyAnimations.every(a=>a.elapsed>=a.delay+a.duration)){assemblyAnimations=[];toast('Montaj tamamlandı! Aracın garajda hazır.')}}
-if(driving&&car){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);carSpeed+=(f*13*dt);carSpeed*=Math.pow(.985,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,starterCar?-5:-7,starterCar?11:17);carYaw+=steer*dt*(.9+Math.abs(carSpeed)*.09)*(carSpeed<0?-1:1);car.rotation.y=carYaw;car.position.x+=Math.sin(carYaw)*carSpeed*dt;car.position.z+=Math.cos(carYaw)*carSpeed*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-76,76);car.position.z=THREE.MathUtils.clamp(car.position.z,-76,76);target=car.position}
+if(driving&&car){
+ // Kademeli gaz, fren ve geri vites: W ileri, S fren/geri, A-D direksiyon.
+ const throttle=(keys.w||keys.arrowup)?1:0,reverse=(keys.s||keys.arrowdown)?1:0;
+ const steerInput=((keys.a||keys.arrowleft)?1:0)-((keys.d||keys.arrowright)?1:0);
+ const braking=brakeTouch||keys[' ']||keys.space;
+ const handbrake=handbrakeTouch;
+ const maxForward=starterCar?11:({sport:21,offroad:15,pickup:16,van:14}[selectedModel]||17);
+ const maxReverse=starterCar?4:6;
+ if(throttle){carSpeed+= (carSpeed<0?24: (starterCar?8:11))*dt}
+ if(reverse){if(carSpeed>1)carSpeed-=25*dt;else carSpeed-= (starterCar?7:9)*dt}
+ if(braking)carSpeed*=Math.pow(.035,dt);
+ else if(!throttle&&!reverse)carSpeed*=Math.pow(.34,dt);
+ else carSpeed*=Math.pow(.992,dt*60);
+ if(handbrake)carSpeed*=Math.pow(.12,dt);
+ carSpeed=THREE.MathUtils.clamp(carSpeed,-maxReverse,maxForward);
+ const speedRatio=Math.min(1,Math.abs(carSpeed)/7);
+ const steerRate=(.25+speedRatio*1.45)*(handbrake?1.5:1);
+ carYaw+=steerInput*steerRate*dt*(carSpeed<-.15?-1:1);
+ car.rotation.y=carYaw;
+ // Hızlanırken hafif gövde yatışı ve direksiyonun yumuşak tepkisi.
+ steerVisual=THREE.MathUtils.damp(steerVisual,steerInput,.16,dt);
+ carBodyRoll=THREE.MathUtils.damp(carBodyRoll,-steerVisual*speedRatio*.055,.14,dt);
+ car.rotation.z=carBodyRoll;
+ const oldX=car.position.x,oldZ=car.position.z;
+ car.position.x+=Math.sin(carYaw)*carSpeed*dt;
+ car.position.z+=Math.cos(carYaw)*carSpeed*dt;
+ car.position.x=THREE.MathUtils.clamp(car.position.x,-76,76);
+ car.position.z=THREE.MathUtils.clamp(car.position.z,-76,76);
+ if(car.position.x!==oldX+Math.sin(carYaw)*carSpeed*dt||car.position.z!==oldZ+Math.cos(carYaw)*carSpeed*dt){carSpeed*=-.18}
+ target=car.position
+}
 else{let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let v=keys.shift?10:6.5;let l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-76,76);player.position.z=THREE.MathUtils.clamp(player.position.z,-76,76);if(dx||dz)player.rotation.y=Math.atan2(dx,dz);const moving=Math.hypot(dx,dz)>.05;walkPhase+=dt*(keys.shift?13:9);const swing=moving?Math.sin(walkPhase)*.62:0;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.72;rightArm.rotation.x=swing*.72;torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.055:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);target=player.position}
 if(target){
  const actor=driving&&car?car:player, yaw=actor.rotation.y||0, mobileView=matchMedia('(pointer:coarse)').matches;
@@ -661,7 +696,10 @@ if(joystickBase){
  joystickBase.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();moveJoystick(e)}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystickBase.addEventListener(ev,e=>{if(e.pointerId===joyPointer||ev==='lostpointercapture')resetJoystick()}));
 }
-document.querySelector('#touchAction').addEventListener('pointerdown',e=>{e.preventDefault();if(driving)toast('Sürüştesin — yön tuşlarını kullan.');else collectNearby()});
+document.querySelector('#touchAction').addEventListener('pointerdown',e=>{e.preventDefault();if(driving)toast('Korna!');else collectNearby()});
+const brakeButton=document.querySelector('#touchBrake');
+brakeButton.addEventListener('pointerdown',e=>{e.preventDefault();brakeTouch=true;brakeButton.classList.add('active');try{brakeButton.setPointerCapture(e.pointerId)}catch(_){}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>brakeButton.addEventListener(ev,()=>{brakeTouch=false;brakeButton.classList.remove('active')}));
 document.querySelector('#touchMode').addEventListener('pointerdown',e=>{e.preventDefault();if(driving)exitDrive();else enterDrive()});
 function syncTouchLabels(){document.querySelector('#touchAction').textContent=driving?'KLAXON':'PARÇA AL';document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';}
 const oldUpdateUI=updateUI;
