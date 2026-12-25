@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>DELTAXCAR — Hurda Sahası</title>
+<title>DELTAXCAR — Garaj</title>
 <meta name="description" content="DELTAXCAR MVP: Hurda topla, aracını kur ve test sürüşüne çık.">
 <style>
 :root{--orange:#ff6b00;--bg:#101214;--panel:#191d20;--line:#343a3f;--muted:#9aa2a8;--white:#f4f5f5}
@@ -156,7 +156,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
  </div>
 </div>
 
-<div class="overlay" id="intro"><div class="dialog"><div class="eyebrow">DELTAXCAR / PLAYABLE PROTOTYPE</div><h2>Hurda sahasına hoş geldin.</h2><p>Dağılmış parçaları bul, ilk aracını sıfırdan kur ve kendi yaptığın araçla test pistine çık. Bu prototipte hedefin dört parçayı da toplamak.</p><button class="primary" id="startBtn" type="button" onclick="document.getElementById('intro').style.display='none';document.getElementById('bootStatus').style.display='block';document.getElementById('bootStatus').textContent='OYUN YÜKLENİYOR...';setTimeout(function(){if(!document.querySelector('#game canvas'))document.getElementById('bootStatus').textContent='3D oyun yüklenemedi. İnternet bağlantını kontrol et.';else document.getElementById('bootStatus').style.display='none'},5000)">SAHAYA GİR →</button></div></div>
+<div class="overlay" id="intro"><div class="dialog"><div class="eyebrow">DELTAXCAR / PLAYABLE PROTOTYPE</div><h2>Garajına hoş geldin.</h2><p>Parçaları topla, ham maddelerden eksik bileşenleri üret ve aracını kendi garajında adım adım monte et. Hazır olduğunda test sürüşüne çık. Bu prototipte hedefin dört parçayı da toplamak.</p><button class="primary" id="startBtn" type="button" onclick="document.getElementById('intro').style.display='none';document.getElementById('bootStatus').style.display='block';document.getElementById('bootStatus').textContent='OYUN YÜKLENİYOR...';setTimeout(function(){if(!document.querySelector('#game canvas'))document.getElementById('bootStatus').textContent='3D oyun yüklenemedi. İnternet bağlantını kontrol et.';else document.getElementById('bootStatus').style.display='none'},5000)">SAHAYA GİR →</button></div></div>
 <script>
 /* Açılış ekranı, Three.js modülü yüklenemese bile dokunmayla kapanabilsin. */
 document.getElementById('startBtn').addEventListener('click', function () {
@@ -286,7 +286,7 @@ const leftArm=limb(player,-.43,1.31,0,.62,.135,cloth),rightArm=limb(player,.43,1
 const leftLeg=limb(player,-.19,.57,0,.64,.16,pants),rightLeg=limb(player,.19,.57,0,.64,.16,pants);
 for(const a of [leftArm,rightArm]){const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.125,.13,.12,12),dark);cuff.position.y=-.43;a.add(cuff);const hand=new THREE.Mesh(new THREE.SphereGeometry(.125,12,10),glove);hand.position.y=-.57;a.add(hand)}
 for(const a of [leftLeg,rightLeg]){const knee=box(0,-.38,.012,.29,.19,.29,cloth,a);const shoe=box(0,-.66,.1,.31,.19,.48,boot,a);shoe.rotation.x=-.06;box(0,-.58,.32,.25,.045,.025,reflect,a)}
-player.position.set(0,0,8);
+player.position.set(0,0,4.6);
 let walkPhase=0;
 const types=[['engine','Motor',0x8b9699],['chassis','Şasi',0x4b555a],['wheels','Tekerlek seti',0x242627],['body','Kaporta',0xc65a20]];
 const pickups=[];const spots=[[-12,4],[16,-8],[10,22],[-19,-14]];
@@ -309,8 +309,18 @@ function makeMaterial(type,spot){
  pickups.push({type,index:0,group:g,got:false,material:true});
 }
 for(const t of Object.keys(materialSpots))materialSpots[t].forEach(p=>makeMaterial(t,p));
-// Garage marker
-const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,.12,8,48),orange);ring.rotation.x=Math.PI/2;ring.position.set(0,.12,0);scene.add(ring);box(0,.18,0,4.8,.25,4.8,dark);
+// Başlangıç garajı: beton zemin, yan ve arka duvarlar, açık girişli çatı
+box(0,-.015,0,16,.18,14,concrete);
+box(-7.9,1.8,0,.22,3.6,14,mat(0x41494c));box(7.9,1.8,0,.22,3.6,14,mat(0x41494c));box(0,1.8,-6.9,16,3.6,.22,mat(0x41494c));
+box(-4.9,1.8,6.9,6.2,3.6,.22,mat(0x41494c));box(4.9,1.8,6.9,6.2,3.6,.22,mat(0x41494c));
+box(0,3.7,0,16,.22,14,dark);
+for(let x=-6;x<=6;x+=4){box(x,3.45,0,.12,.18,13,metal);box(x,3.52,-6.2,.2,.16,.2,orange)}
+for(let z=-4;z<=4;z+=4)box(0,3.52,z,15,.12,.12,metal);
+for(const x of [-5.8,5.8]){box(x,2.9,5.7,.45,.12,.45,orange);const lamp=new THREE.PointLight(0xffc27b,1.1,12);lamp.position.set(x,3.2,4.8);scene.add(lamp)}
+box(-5.5,.08,-2.8,1.2,.08,7,dark);box(5.5,.08,-2.8,1.2,.08,7,dark);
+box(-6.4,.65,-4.6,1.1,1.3,.65,blue);box(-6.4,1.35,-4.6,1.2,.12,.75,metal);
+for(let y=.35;y<1.2;y+=.35)box(-5.82,y,-4.6,.035,.04,.5,orange);
+const garageSign=makeSign('DELTAXCAR GARAGE',0,4.5,7.05);garageSign.scale.set(7,1.35,1);
 let inventory={engine:false,chassis:false,wheels:false,body:false,battery:false,gearbox:false,brakes:false,ecu:false,metal:0,wire:0,rubber:0};let built=false,driving=false,keys={};let car=null,carSpeed=0,carYaw=0;
 const saved=localStorage.getItem('deltaxcar-mvp');if(saved){try{let d=JSON.parse(saved);inventory={...inventory,...d.inventory};built=!!d.built;if(!inventory.engine){inventory.chassis=false;inventory.wheels=false;inventory.body=false;}else if(!inventory.chassis){inventory.wheels=false;inventory.body=false;}else if(!inventory.wheels){inventory.body=false;}if(built)buildCar(false);pickups.forEach(p=>{if(!p.material&&inventory[p.type]){p.got=true;p.group.visible=false}})}catch(e){}}
 function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built}))}
@@ -339,7 +349,18 @@ function updateUI(){
  if(document.querySelector('#touchMode')){document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';document.querySelector('#touchAction').textContent=driving?'KLAXON':'TOPLA'}
 }
 function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
-function buildCar(show=true){built=true;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);box(0,.55,0,2.5,.38,1.35,orange,car);box(0,.95,-.1,1.25,.65,1.05,blue,car);box(0,1.32,-.1,1.12,.06,.9,mat(0x9db6c0,.2),car);for(let x of [-.92,.92])for(let z of [-.67,.67]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,18),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.38,z);w.castShadow=true;car.add(w);cylinder(x,.38,z+.15,.18,.18,.03,metal,car,12)}box(0,.52,-.76,2.3,.18,.08,dark,car);car.position.set(0,0,0);car.visible=false;persist();updateUI();if(show)toast('İlk aracın hazır! Test sürüşü seni bekliyor.')}
+let assemblyAnimations=[];
+function buildCar(show=true){
+ built=true;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);car.position.set(0,0,0);
+ const frame=new THREE.Group();car.add(frame);box(0,.48,0,2.5,.22,1.35,dark,frame);box(-.9,.55,0,.12,.22,1.4,metal,frame);box(.9,.55,0,.12,.22,1.4,metal,frame);
+ const enginePart=new THREE.Group();car.add(enginePart);box(0,.78,-.35,.82,.48,.72,metal,enginePart);box(0,1.04,-.35,.58,.12,.55,dark,enginePart);for(let a=-1;a<=1;a++)box(a*.23,.8,.02,.1,.36,.1,orange,enginePart);
+ const wheelPart=new THREE.Group();car.add(wheelPart);for(let x of [-.92,.92])for(let z of [-.67,.67]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,20),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);w.castShadow=true;wheelPart.add(w);cylinder(x,.42,z+.15,.18,.18,.03,metal,wheelPart,12)}
+ const bodyPart=new THREE.Group();car.add(bodyPart);box(0,.72,0,2.5,.34,1.35,orange,bodyPart);box(0,1.08,-.1,1.25,.58,1.05,blue,bodyPart);box(0,1.39,-.1,1.12,.06,.9,mat(0x9db6c0,.2),bodyPart);box(0,.55,-.76,2.3,.18,.08,dark,bodyPart);
+ const parts=[frame,enginePart,wheelPart,bodyPart];
+ if(show){assemblyAnimations=[];const starts=[new THREE.Vector3(0,2.8,0),new THREE.Vector3(0,2.3,-.35),new THREE.Vector3(0,1.9,0),new THREE.Vector3(0,3.4,0)];parts.forEach((part,i)=>{part.position.copy(starts[i]);part.scale.setScalar(.12);assemblyAnimations.push({part,from:starts[i].clone(),duration:1.05,delay:i*.85,elapsed:0})});toast('Montaj başladı: parçalar sırayla araca takılıyor!')}
+ else{parts.forEach(part=>{part.position.set(0,0,0);part.scale.setScalar(1)});assemblyAnimations=[]}
+ car.visible=true;persist();updateUI();if(show)document.querySelector('#buildBtn').disabled=true;
+}
 function enterDrive(){driving=true;player.visible=false;car.visible=true;car.position.set(0,0,0);carYaw=0;carSpeed=0;document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';document.querySelector('#driveBtn').textContent='YAYA MODUNA DÖN (G)';document.querySelector('#driveBtn').disabled=false;updateUI();toast('Motor çalıştı. Hadi sür!')}
 function exitDrive(){driving=false;player.visible=true;car.visible=false;player.position.set(car.position.x+2,0,car.position.z+2);document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';document.querySelector('#driveBtn').textContent='TEST SÜRÜŞÜNE ÇIK';updateUI()}
 function craftPart(part,recipe){
@@ -385,6 +406,7 @@ function drawMap(){
  mapCtx.restore();mapCtx.strokeStyle="#ff6b00";mapCtx.lineWidth=3;mapCtx.strokeRect(1.5,1.5,w-3,h-3)
 }
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);let target;
+if(assemblyAnimations.length){for(const a of assemblyAnimations){a.elapsed+=dt;if(a.elapsed<a.delay)continue;const t=THREE.MathUtils.clamp((a.elapsed-a.delay)/a.duration,0,1),ease=1-Math.pow(1-t,3);a.part.position.lerpVectors(a.from,new THREE.Vector3(0,0,0),ease);a.part.scale.setScalar(.12+.88*ease)}if(assemblyAnimations.every(a=>a.elapsed>=a.delay+a.duration)){assemblyAnimations=[];toast('Montaj tamamlandı! Aracın garajda hazır.')}}
 if(driving&&car){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);carSpeed+=(f*13*dt);carSpeed*=Math.pow(.985,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,-7,17);carYaw+=steer*dt*(.9+Math.abs(carSpeed)*.09)*(carSpeed<0?-1:1);car.rotation.y=carYaw;car.position.x+=Math.sin(carYaw)*carSpeed*dt;car.position.z+=Math.cos(carYaw)*carSpeed*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-39,39);car.position.z=THREE.MathUtils.clamp(car.position.z,-39,39);target=car.position}
 else{let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let v=keys.shift?10:6.5;let l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39);if(dx||dz)player.rotation.y=Math.atan2(dx,dz);const moving=Math.hypot(dx,dz)>.05;walkPhase+=dt*(keys.shift?13:9);const swing=moving?Math.sin(walkPhase)*.62:0;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.72;rightArm.rotation.x=swing*.72;torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.055:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);target=player.position}
 if(target){const mobileView=matchMedia('(pointer:coarse)').matches;let desired=mobileView?new THREE.Vector3(target.x,12.5,target.z+11.5):new THREE.Vector3(target.x,24,target.z+22);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x, mobileView?0.8:0, target.z)}
