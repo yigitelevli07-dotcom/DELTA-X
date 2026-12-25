@@ -77,6 +77,31 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
 </div>
 
 <div class="overlay" id="intro"><div class="dialog"><div class="eyebrow">DELTAXCAR / PLAYABLE PROTOTYPE</div><h2>Hurda sahasına hoş geldin.</h2><p>Dağılmış parçaları bul, ilk aracını sıfırdan kur ve kendi yaptığın araçla test pistine çık. Bu prototipte hedefin dört parçayı da toplamak.</p><button class="primary" id="startBtn">SAHAYA GİR →</button></div></div>
+<script>
+/* Açılış ekranı, Three.js modülü yüklenemese bile dokunmayla kapanabilsin. */
+document.getElementById('startBtn').addEventListener('click', function () {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('bootStatus').style.display = 'block';
+  document.getElementById('bootStatus').textContent = 'OYUN YÜKLENİYOR...';
+  setTimeout(function () {
+    if (!document.querySelector('#game canvas')) {
+      document.getElementById('bootStatus').textContent =
+        '3D oyun yüklenemedi. İnternet bağlantını kontrol edip sayfayı yeniden aç.';
+    } else {
+      document.getElementById('bootStatus').style.display = 'none';
+    }
+  }, 5000);
+});
+window.addEventListener('error', function () {
+  var s = document.getElementById('bootStatus');
+  if (s) { s.style.display = 'block'; s.textContent = 'OYUN HATASI: Sayfayı yenileyip tekrar dene.'; }
+});
+window.addEventListener('unhandledrejection', function () {
+  var s = document.getElementById('bootStatus');
+  if (s) { s.style.display = 'block'; s.textContent = 'OYUN MODÜLÜ YÜKLENEMEDİ. İnternet bağlantını kontrol et.'; }
+});
+</script>
+<div id="bootStatus" style="display:none;position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);background:#171b20;border:1px solid #ff6b00;color:#fff;padding:12px 16px;border-radius:9px;text-align:center;width:max-content;max-width:90%;font:12px system-ui"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
