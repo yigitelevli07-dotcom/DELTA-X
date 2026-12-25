@@ -648,7 +648,13 @@ else{
  const moving=Math.hypot(dx,dz)>.05,v=keys.shift?9:5.8,l=Math.hypot(dx,dz)||1;
  player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;
  player.position.x=THREE.MathUtils.clamp(player.position.x,-76,76);player.position.z=THREE.MathUtils.clamp(player.position.z,-76,76);
- if(moving){const desired=Math.atan2(dx,dz);let delta=Math.atan2(Math.sin(desired-player.rotation.y),Math.cos(desired-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-dt*13))}
+ if(moving){
+  const desired=Math.atan2(dx,dz);
+  const delta=Math.atan2(Math.sin(desired-player.rotation.y),Math.cos(desired-player.rotation.y));
+  // Yön değişimini tek karede kırmak yerine ivmeli ve yumuşak döndür.
+  const turnAlpha=1-Math.exp(-dt*5.2);
+  player.rotation.y+=delta*turnAlpha;
+}
  walkPhase+=dt*(keys.shift?13:9);const swing=moving?Math.sin(walkPhase)*.62:0;
  leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.72;rightArm.rotation.x=swing*.72;
  torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.055:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);target=player.position
@@ -666,9 +672,9 @@ if(target){
   cameraLookGoal.set(target.x,.9*zoom,target.z);
  }
  // Birinci şahısta kamera oyuncuya daha sıkı bağlanır; üçüncü şahısta yumuşak takip korunur.
- const cameraEase=1-Math.exp(-dt*(cameraMode==='first'?18:9));
+ const cameraEase=1-Math.exp(-dt*(cameraMode==='first'?12:7.2));
  camera.position.lerp(cameraPositionGoal,cameraEase);
- cameraLookCurrent.lerp(cameraLookGoal,cameraEase);
+ cameraLookCurrent.lerp(cameraLookGoal,1-Math.exp(-dt*(cameraMode==='first'?15:9.5)));
  camera.lookAt(cameraLookCurrent);
 }
 if(!driving){const near=isNearCar();if(near!==wasNearCar){wasNearCar=near;updateUI()}}
