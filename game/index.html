@@ -453,20 +453,27 @@ function createStarterCar(){
  for(const [x,z] of [[-.72,-.2],[.68,.18],[-.65,.55],[.65,-.55]])box(x,.79,z,.22,.08,.18,rustPaint,g);
  const exhaust=cylinder(.42,.2,-.73,.055,.055,.42,metal,g,8);exhaust.rotation.x=Math.PI/2;
  car=g;starterCar=true;carSpeed=0;carYaw=0;
- car.visible=true;player.visible=false;driving=true;
- document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';
- document.querySelector('#driveBtn').textContent='ARABADAN İN (G)';
+ car.visible=true;player.visible=true;driving=false;
+ // Oyuncu eski aracın yanında, yaya olarak oyuna başlar.
+ player.position.set(-28.2,0,-18);
+ document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';
+ document.querySelector('#driveBtn').textContent='ARABAYA BİN';
  updateUI();
 }
 function persist(){localStorage.setItem('deltaxcar-mvp',JSON.stringify({inventory,built,selectedModel,cash,salvage:salvageCars.map(v=>v.state)}))}
-createStarterCar();
+if(!built)createStarterCar();
+let wasNearCar=null;
+function isNearCar(){return !!car&&player.position.distanceTo(car.position)<=5.5}
 function updateUI(){
  document.querySelector('#cashTag').textContent='₺'+cash.toLocaleString('tr-TR');
  const req=['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'],n=req.filter(k=>inventory[k]).length;
  document.querySelector('#progress').style.width=(n/8*100)+'%';
  for(const k of req){const id=k==='wheels'?'wheel':k;document.querySelector('#'+id+'Count').textContent=(inventory[k]?'1':'0')+' / 1'}
  for(const k of ['metal','wire','rubber'])document.querySelector('#'+k+'Count').textContent=inventory[k];
- document.querySelector('#buildBtn').disabled=n!==8||built;document.querySelector('#driveBtn').disabled=!built&&!starterCar;document.querySelector('#driveBtn').textContent=driving?'ARABADAN İN (G)':(starterCar&&!built?'ESKİ ARABAYA BİN':'TEST SÜRÜŞÜNE ÇIK');
+ document.querySelector('#buildBtn').disabled=n!==8||built;
+ const driveBtn=document.querySelector('#driveBtn');
+ driveBtn.disabled=!driving&&!isNearCar();
+ driveBtn.textContent=driving?'YAYA MODUNA DÖN (G)':(isNearCar()?'ARABAYA BİN':'ARABAYA YAKLAŞ');
  document.querySelector('#panelTitle').textContent=built?'Aracın hazır!':n===8?'Montaja hazır':'Parçaları hazırla';
  document.querySelector('#buildBtn').textContent=built?'ARAÇ OLUŞTURULDU':'ARACI OLUŞTUR';
  const baseOrder=['engine','chassis','wheels','body'];
@@ -482,12 +489,12 @@ function updateUI(){
  }
  for(const id of ['Battery','Gearbox','Brakes','Ecu'])document.querySelector('#craft'+id).disabled=!inventory.engine||inventory[id.toLowerCase()];
  document.querySelector('#taskNote').textContent=nextBase?'Sıradaki: '+({engine:'Motor',chassis:'Şasi',wheels:'Tekerlek seti',body:'Kaporta'}[nextBase]):'Temel parçalar tamamlandı.';
- document.querySelector('#hint').innerHTML=driving?(starterCar&&!built?'Eski arabanla şehri keşfet. İnmek için <b>G</b>.':'Aracını sür. Garaja dönmek için <b>G</b> tuşuna bas.'):'Önce motoru bul. Sonra parçaları sırayla topla.';
+ document.querySelector('#hint').innerHTML=driving?'Aracı sür. İnmek için <b>G</b> tuşuna bas.':(isNearCar()?'Aracın yanındasın. Binmek için <b>G</b> tuşuna bas veya butona dokun.':'Yaya olarak dolaş. Arabaya binmek için aracın yanına yaklaş.');
  if(document.querySelector('#touchMode')){document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';document.querySelector('#touchAction').textContent=driving?'KLAXON':'TOPLA'}
 }
 function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3600)}
 function buildCar(show=true){
- built=true;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);car.position.set(-31,0,-31);
+ built=true;starterCar=false;if(car)scene.remove(car);car=new THREE.Group();scene.add(car);car.position.set(-31,0,-31);
  const specs={
   sedan:{length:2.5,width:1.35,wheelX:.92,wheelZ:.67,wheelR:.42,baseY:.48,roofY:1.08,roofL:1.25,roofH:.58,roofW:1.05,bed:false,raised:false},
   sport:{length:2.65,width:1.42,wheelX:.98,wheelZ:.7,wheelR:.39,baseY:.42,roofY:.91,roofL:1.42,roofH:.38,roofW:1.08,bed:false,raised:false},
@@ -512,7 +519,12 @@ function buildCar(show=true){
  else{parts.forEach(part=>{part.position.set(0,0,0);part.scale.setScalar(1)});assemblyAnimations=[]}
  car.visible=true;persist();updateUI();if(show)document.querySelector('#buildBtn').disabled=true;
 }
-function enterDrive(){driving=true;player.visible=false;car.visible=true;if(!starterCar)car.position.set(-31,0,-31);carYaw=car.rotation.y||0;carSpeed=0;document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';document.querySelector('#driveBtn').textContent='YAYA MODUNA DÖN (G)';document.querySelector('#driveBtn').disabled=false;updateUI();toast('Motor çalıştı. Hadi sür!')}
+function enterDrive(){
+ if(!car||!isNearCar()){toast('Arabaya binmek için önce yanına yaklaşmalısın.');return}
+ driving=true;player.visible=false;car.visible=true;carYaw=car.rotation.y||0;carSpeed=0;
+ document.querySelector('#driveTag').style.display='inline';document.querySelector('#modeTag').style.display='none';
+ updateUI();toast('Arabaya bindin. İyi sürüşler!');
+}
 function exitDrive(){driving=false;player.visible=true;car.visible=false;player.position.set(car.position.x+2,0,car.position.z+2);document.querySelector('#driveTag').style.display='none';document.querySelector('#modeTag').style.display='inline';document.querySelector('#driveBtn').textContent='TEST SÜRÜŞÜNE ÇIK';updateUI()}
 function craftPart(part,recipe){
  if(!inventory.engine){toast('Önce motoru bulmalısın!');return}
@@ -525,7 +537,7 @@ document.querySelector('#craftBattery').onclick=()=>craftPart('battery',{metal:2
 document.querySelector('#craftGearbox').onclick=()=>craftPart('gearbox',{metal:3,wire:1});
 document.querySelector('#craftBrakes').onclick=()=>craftPart('brakes',{metal:1,rubber:2});
 document.querySelector('#craftEcu').onclick=()=>craftPart('ecu',{metal:1,wire:3});
-document.querySelector('#buildBtn').onclick=()=>{if(['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'].every(k=>inventory[k]))buildCar();else toast('Önce 8 bileşeni tamamla.');};document.querySelector('#driveBtn').onclick=()=>{if(driving)exitDrive();else if(built||starterCar)enterDrive()};document.querySelector('#startBtn').onclick=()=>document.querySelector('#intro').style.display='none';
+document.querySelector('#buildBtn').onclick=()=>{if(['engine','chassis','wheels','body','battery','gearbox','brakes','ecu'].every(k=>inventory[k]))buildCar();else toast('Önce 8 bileşeni tamamla.');};document.querySelector('#driveBtn').onclick=()=>{if(driving)exitDrive();else enterDrive()};document.querySelector('#startBtn').onclick=()=>document.querySelector('#intro').style.display='none';
 function collectNearby(){
  const wreck=salvageCars.filter(v=>v.state<2).sort((a,b)=>a.group.position.distanceTo(player.position)-b.group.position.distanceTo(player.position))[0];
  if(wreck&&wreck.group.position.distanceTo(player.position)<4.5){
@@ -556,7 +568,7 @@ function collectNearby(){
  p.group.visible=false;persist();updateUI();
  toast((p.material?p.type==='metal'?'Hurda metal':p.type==='wire'?'Kablo':'Kauçuk':types[p.index][1])+' toplandı!');
 }
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&!driving)collectNearby();if(e.key.toLowerCase()==='g'&&(built||starterCar)){if(driving)exitDrive();else enterDrive()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&!driving)collectNearby();if(e.key.toLowerCase()==='g'){if(driving)exitDrive();else if(car)enterDrive()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const mapCanvas=document.querySelector("#mapCanvas"),mapCtx=mapCanvas.getContext("2d");mapCanvas.width=512;mapCanvas.height=512;
 let mapExpanded=false;
 mapCanvas.addEventListener('click',()=>{mapExpanded=!mapExpanded;mapCanvas.classList.toggle('expanded',mapExpanded);mapCanvas.setAttribute('aria-label',mapExpanded?'Haritayı küçültmek için dokun':'Haritayı büyütmek için dokun')});
@@ -612,6 +624,7 @@ if(target){
  cameraLookCurrent.lerp(cameraLookGoal,cameraEase);
  camera.lookAt(cameraLookCurrent);
 }
+if(!driving){const near=isNearCar();if(near!==wasNearCar){wasNearCar=near;updateUI()}}
 pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+Math.sin(performance.now()*.002+p.index)*.12}});drawMap();renderer.render(scene,camera)}
 
 function setCameraMode(mode){cameraMode=mode;document.querySelector('#thirdViewBtn').classList.toggle('active',mode==='third');document.querySelector('#firstViewBtn').classList.toggle('active',mode==='first');toast(mode==='first'?'1. şahıs kamera':'3. şahıs kamera')}
@@ -649,7 +662,7 @@ if(joystickBase){
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystickBase.addEventListener(ev,e=>{if(e.pointerId===joyPointer||ev==='lostpointercapture')resetJoystick()}));
 }
 document.querySelector('#touchAction').addEventListener('pointerdown',e=>{e.preventDefault();if(driving)toast('Sürüştesin — yön tuşlarını kullan.');else collectNearby()});
-document.querySelector('#touchMode').addEventListener('pointerdown',e=>{e.preventDefault();if(!built){toast('Önce dört parçayı topla ve aracı oluştur.');return}if(driving)exitDrive();else enterDrive()});
+document.querySelector('#touchMode').addEventListener('pointerdown',e=>{e.preventDefault();if(driving)exitDrive();else enterDrive()});
 function syncTouchLabels(){document.querySelector('#touchAction').textContent=driving?'KLAXON':'PARÇA AL';document.querySelector('#touchMode').textContent=driving?'YAYA':'SÜRÜŞ';}
 const oldUpdateUI=updateUI;
 loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
