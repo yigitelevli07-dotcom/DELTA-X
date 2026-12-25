@@ -222,9 +222,7 @@ box(0,-.35,0,100,.6,100,groundMat);
 for(let i=0;i<90;i++){let x=(Math.random()-.5)*85,z=(Math.random()-.5)*85;if(Math.abs(x)<9&&Math.abs(z)<9)continue;let s=.15+Math.random()*.6;box(x,.02,z,s,.05,s, i%3?dark:rust)}
 // Yard boundaries and workshops
 for(let x=-42;x<=42;x+=6){box(x,1,-43,5.8,2,.45,dark);box(x,2.1,-43,5.8,.12,.5,orange)}
-// Garajın önündeki küçük dükkan, güneydoğu servis alanına taşındı.
-box(-10,2,30,20,4,10,concrete);box(-10,4.1,30,20,.3,10,dark);box(-10,2.5,35.2,8,3,.15,dark);
-for(let i=0;i<4;i++){box(-17+i*4,2.1,35.35,2.2,2.6,.12,orange)}
+// Garaj dışındaki yapılar kaldırıldı; alan açık bırakıldı.
 // roads / lanes
 box(0,.005,0,12,.02,100,asphalt);for(let z=-42;z<43;z+=7)box(0,.025,z,.16,.025,3,mat(0xd5d1b8));for(const x of [-6.2,6.2])box(x,.035,0,.22,.07,100,concrete);for(let z=-46;z<=46;z+=4)box(0,.028,z,.12,.018,1.6,mat(0xb9b4a6));
 // junk piles and barrels
@@ -245,43 +243,7 @@ for(let i=0;i<12;i++){
 // player
 // Yeni keşif alanları: boya kabini, yakıt-servis noktası ve parça ayıklama sahası
 function makeSign(text,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#11191d';q.fillRect(0,0,512,128);q.strokeStyle='#ff6b00';q.lineWidth=8;q.strokeRect(5,5,502,118);q.fillStyle='#f4f4f1';q.font='900 48px Arial';q.textAlign='center';q.fillText(text,256,80);const t=new THREE.CanvasTexture(c);const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));o.scale.set(7,1.75,1);o.position.set(x,y,z);scene.add(o);return o}
-function addWorkshop(x,z,w,d,color,sign){
- // Açık cepheli, içine girilebilen sanayi yapısı
- box(x,-.06,z,w,.16,d,concrete);
- box(x,2,z-d/2,w,4,.22,color);
- box(x-w/2,2,z,.22,4,d,color);box(x+w/2,2,z,.22,4,d,color);
- box(x,4.08,z,w+.35,.22,d+.35,dark);
- for(const side of [-1,1]){box(x+side*w*.38,2,z+d/2,.24,4,.24,metal);box(x+side*w*.38,4,z+d/2,.35,.18,.35,orange)}
- for(let i=0;i<4;i++)box(x-w*.38+i*w*.25,3.98,z-d/2+.18,.08,.12,d-.4,dark);
- makeSign(sign,x,5.1,z+d/2+.25);
-}
-addWorkshop(25,-27,17,12,mat(0x46545a),'BOYA / KAPORTA');
-box(25,2.1,-20.7,8,4.1,.22,orange);box(25,4.2,-20.7,17,.25,.35,dark);for(let x=18;x<=32;x+=7)box(x,2.1,-20.5,.18,4,.18,metal);
-for(let x=20;x<=30;x+=5)box(x,3.9,-27,.12,.08,8,mat(0xffd6a0));
-addWorkshop(29,26,15,10,mat(0x4c5050),'YAKIT / SERVİS');
-box(29,4.4,34,18,.35,8,orange);box(21,2.2,34,.35,4,.35,metal);box(37,2.2,34,.35,4,.35,metal);
-for(const x of [25,33]){box(x,.75,31,1.3,1.5,1.1,dark);box(x,1.55,31,1.05,.16,.8,mat(0xd8d8d0));cylinder(x,.45,31.7,.08,.08,.8,orange)}
-addWorkshop(-28,24,11,17,mat(0x555044),'PARÇA AYIKLAMA');
-// Mekanların iç donanımları: boya kabini, lift, tezgâh ve parça rafları
-// Boya-kaporta atölyesi
-box(25,.18,-30,11,.28,5,mat(0x343a3d)); // boya kabini platformu
-for(const x of [20,30]){box(x,1.8,-29,.12,3.2,.12,mat(0xb9c2c4));box(x,3.35,-29,.18,.12,5,orange)}
-box(25,2.7,-31,8,.12,.16,mat(0xd9e0df));box(25,2.55,-31,7.6,.05,.08,mat(0x9ccbd1));
-for(const x of [18.5,31.5]){box(x,1.2,-25,.8,2.4,.65,blue);box(x,2.5,-25,.9,.12,.75,metal)}
-box(25,.55,-24,5,.9,.8,dark);box(25,1.05,-24,5.1,.12,.9,orange);
-for(let i=0;i<5;i++){cylinder(23+i*.8,.9,-24.45,.13,.13,.65,i%2?orange:metal)}
-// Servis atölyesi: araç lifti, takım dolabı ve kompresör
-for(const x of [25,33]){box(x,.35,25, .22,.7,5,orange);box(x,1.2,25,.55,.12,5,dark);box(x,.18,25,1.1,.12,5,metal)}
-box(29,.75,28,3,.9,1.2,blue);box(29,1.25,28,3.1,.12,1.3,metal);
-cylinder(35,.65,27,.48,.48,1.3,metal);cylinder(35,1.35,27,.5,.5,.12,orange);
-box(23,1.1,22,.9,2.2,.45,dark);for(let y=.55;y<2;y+=.55)box(23,y,21.76,.75,.035,.04,orange);
-for(let i=0;i<4;i++)box(34+i*.35,.5,23,.22,.9,.22,rust);
-// Parça ayıklama: raflar, kasalar ve söküm tezgâhı
-for(const z of [16,24,32]){box(-32,1.35,z,.18,2.7,4.8,dark);for(const y of [.55,1.45,2.35])box(-32,y,z,2.3,.12,4.6,metal)}
-for(let i=0;i<6;i++){const x=-30+(i%2)*2.2,z=16+Math.floor(i/2)*3.1;box(x,.35,z,1.5,.7,1.25,i%2?rust:blue);box(x,.74,z,1.35,.08,1.1,metal)}
-box(-28,.8,25,1.2,1.5,6,dark);box(-28,1.6,25,1.3,.12,6,orange);
-for(let i=0;i<7;i++)cylinder(-28,1.9,22.3+i*.8,.07,.07,.5,metal);
-for(let i=0;i<5;i++){cylinder(-25,.65,16+i*3.2,.55,.55,1.3,i%2?rust:dark);cylinder(-25,1.32,16+i*3.2,.56,.56,.08,metal)}
+// Garaj dışındaki atölyeler, servis binası ve iç donanımları kaldırıldı.
 for(const [x,z] of [[-36,4],[-35,7],[35,-7],[37,-4]])for(let j=0;j<3;j++){const t=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,8,18),rubber);t.rotation.x=Math.PI/2;t.position.set(x,.2+j*.32,z);scene.add(t)}
 function lamp(x,z){cylinder(x,3.1,z,.09,.12,6,dark);box(x,6.1,z,.65,.16,.35,mat(0xe9d8a8));const l=new THREE.PointLight(0xffd39b,18,13,2);l.position.set(x,5.8,z);scene.add(l)}
 for(const [x,z] of [[-15,-34],[15,-35],[-38,20],[39,18]])lamp(x,z);
