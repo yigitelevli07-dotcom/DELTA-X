@@ -44,6 +44,29 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
 .touch-action.secondary-touch{width:60px;height:60px;background:#20262b;color:#fff;border:1px solid #7b858b;align-self:flex-end}
 @media(max-width:800px),(pointer:coarse){body{overscroll-behavior:none}.touch-ui{display:block}.help{display:none}.panel{top:72px;bottom:auto;right:10px;width:185px;padding:10px;background:#111d}.panel h1{font-size:15px;margin-bottom:8px}.panel>div:nth-child(3){font-size:10px!important}.part{padding:5px 0;font-size:11px}.primary,.secondary{padding:9px;font-size:11px;margin-top:8px}.topbar{top:9px;left:10px;right:10px}.brand{padding:8px 10px;font-size:13px}.status{padding:8px;font-size:9px}.toast{top:65px;max-width:80%;text-align:center}.dialog{padding:20px}.dialog h2{font-size:23px}canvas{touch-action:none}}
 @media(max-width:420px){.panel{width:164px}.part{font-size:10px}.touch-pad{left:10px;bottom:15px;transform:scale(.9);transform-origin:bottom left}.touch-actions{right:12px;bottom:20px}}
+/* Landscape phone layout */
+@media (orientation:portrait) and (max-width:950px) and (pointer:coarse){
+  #rotateNotice{display:flex!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  .topbar{top:6px;left:9px;right:9px}
+  .brand{padding:5px 9px;font-size:12px}
+  .status{padding:5px 8px;font-size:9px}
+  .panel{top:49px;right:9px;bottom:auto;width:190px;padding:8px;max-height:calc(100dvh - 58px);overflow:auto}
+  .panel h1{font-size:14px;margin:3px 0 6px}
+  .panel .eyebrow{font-size:8px}
+  .panel>div:nth-child(3){font-size:9px!important}
+  .meter{margin:5px 0 7px}
+  .part{padding:3px 0;font-size:10px}
+  .primary,.secondary{padding:6px;font-size:10px;margin-top:5px}
+  .touch-pad{left:12px;bottom:10px;transform:scale(.78);transform-origin:bottom left}
+  .touch-actions{right:14px;bottom:12px;gap:7px}
+  .touch-action{width:60px;height:60px;font-size:10px}
+  .touch-action.secondary-touch{width:48px;height:48px;font-size:9px}
+  .toast{top:55px}
+  .dialog{padding:16px}
+}
+
 </style>
 </head>
 <body>
@@ -63,6 +86,9 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
 </aside>
 <div class="help"><div id="hint">Parçaların yanına yaklaş ve <b>E</b> tuşuna bas.</div><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hareket &nbsp; <kbd>E</kbd> parça al &nbsp; <kbd>SHIFT</kbd> koş</div></div>
 <div class="toast" id="toast"></div>
+<div id="rotateNotice" style="display:none;position:fixed;inset:0;z-index:30;background:#101214;color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px;font:600 17px system-ui">
+  <div><div style="font-size:58px;margin-bottom:16px">↻</div><div style="color:#ff6b00;font-weight:900;letter-spacing:2px">DELTAXCAR</div><p>Oyunu oynamak için telefonunu yatay konuma çevir.</p><div style="font-size:12px;color:#9aa2a8">Oyun yatay ekran için optimize edilmiştir.</div></div>
+</div>
 <div class="touch-ui" id="touchUI" aria-label="Dokunmatik oyun kontrolleri">
  <div class="touch-pad">
   <button class="touch-btn touch-up" data-key="w" aria-label="İleri">▲</button>
