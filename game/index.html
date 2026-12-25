@@ -172,13 +172,14 @@ document.getElementById('startBtn').addEventListener('click', function () {
     }
   }, 5000);
 });
-window.addEventListener('error', function () {
+window.addEventListener('error', function (event) {
   var s = document.getElementById('bootStatus');
-  if (s) { s.style.display = 'block'; s.textContent = 'OYUN HATASI: Sayfayı yenileyip tekrar dene.'; }
+  if (s) { s.style.display = 'block'; s.textContent = 'OYUN HATASI: ' + (event.message || 'Bilinmeyen hata') + (event.lineno ? ' (satır ' + event.lineno + ')' : ''); }
 });
-window.addEventListener('unhandledrejection', function () {
+window.addEventListener('unhandledrejection', function (event) {
   var s = document.getElementById('bootStatus');
-  if (s) { s.style.display = 'block'; s.textContent = 'OYUN MODÜLÜ YÜKLENEMEDİ. İnternet bağlantını kontrol et.'; }
+  var reason = event.reason && (event.reason.message || String(event.reason));
+  if (s) { s.style.display = 'block'; s.textContent = 'OYUN MODÜLÜ HATASI: ' + (reason || 'Modül yüklenemedi'); }
 });
 </script>
 <div id="bootStatus" style="display:none;position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);background:#171b20;border:1px solid #ff6b00;color:#fff;padding:12px 16px;border-radius:9px;text-align:center;width:max-content;max-width:90%;font:12px system-ui"></div>
@@ -410,7 +411,7 @@ if(assemblyAnimations.length){for(const a of assemblyAnimations){a.elapsed+=dt;i
 if(driving&&car){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);carSpeed+=(f*13*dt);carSpeed*=Math.pow(.985,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,-7,17);carYaw+=steer*dt*(.9+Math.abs(carSpeed)*.09)*(carSpeed<0?-1:1);car.rotation.y=carYaw;car.position.x+=Math.sin(carYaw)*carSpeed*dt;car.position.z+=Math.cos(carYaw)*carSpeed*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-39,39);car.position.z=THREE.MathUtils.clamp(car.position.z,-39,39);target=car.position}
 else{let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let v=keys.shift?10:6.5;let l=Math.hypot(dx,dz)||1;player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39);if(dx||dz)player.rotation.y=Math.atan2(dx,dz);const moving=Math.hypot(dx,dz)>.05;walkPhase+=dt*(keys.shift?13:9);const swing=moving?Math.sin(walkPhase)*.62:0;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.72;rightArm.rotation.x=swing*.72;torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.055:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);target=player.position}
 if(target){const mobileView=matchMedia('(pointer:coarse)').matches;let desired=mobileView?new THREE.Vector3(target.x,12.5,target.z+11.5):new THREE.Vector3(target.x,24,target.z+22);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x, mobileView?0.8:0, target.z)}
-pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+Math.sin(performance.now()*.002+p.index)*.12}});ring.rotation.z+=dt*.25;drawMap();renderer.render(scene,camera)}
+pickups.forEach(p=>{if(!p.got){p.group.rotation.y+=dt*.5;p.group.position.y=.1+Math.sin(performance.now()*.002+p.index)*.12}});drawMap();renderer.render(scene,camera)}
 
 // Analog joystick: continuously maps finger displacement to movement and steering.
 const joystick=document.querySelector('#joystick');
