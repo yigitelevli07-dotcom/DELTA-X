@@ -225,10 +225,10 @@ import * as THREE from 'three';
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x899398);scene.fog=new THREE.Fog(0x899398,42,145);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,350);camera.position.set(0,25,25);camera.lookAt(0,0,0);
-let cameraMode='third',cameraZoom=1;
+let cameraMode='third',cameraZoom=1,cameraFollowYaw=null;
 const cameraLookCurrent=new THREE.Vector3(0,0,0),cameraPositionGoal=new THREE.Vector3(),cameraLookGoal=new THREE.Vector3();
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdce8ed,0x343b38,2));const sun=new THREE.DirectionalLight(0xffe3c2,2.4);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const lowPowerMobile=matchMedia('(pointer:coarse)').matches;const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,lowPowerMobile?1.35:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce8ed,0x343b38,2));const sun=new THREE.DirectionalLight(0xffe3c2,2.4);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(lowPowerMobile?1024:2048,lowPowerMobile?1024:2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function makeSurfaceTexture(base,fleck,count=1800,scratches=false){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<count;i++){ctx.globalAlpha=.035+Math.random()*.16;ctx.fillStyle=fleck;ctx.fillRect(Math.random()*512,Math.random()*512,scratches?2+Math.random()*34:1+Math.random()*4,scratches?1+Math.random()*2:1+Math.random()*4)}if(scratches){for(let i=0;i<45;i++){ctx.globalAlpha=.06;ctx.strokeStyle='#d8d0bd';ctx.beginPath();let x=Math.random()*512,y=Math.random()*512;ctx.moveTo(x,y);ctx.lineTo(x+10+Math.random()*55,y+Math.random()*4);ctx.stroke()}}ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
 const groundMat=new THREE.MeshStandardMaterial({map:makeSurfaceTexture('#62665f','#c4b99a',2600),roughness:1});groundMat.map.repeat.set(9,9);
@@ -685,37 +685,43 @@ if(driving&&car){
  target=car.position
 }
 else{
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
- const moving=Math.hypot(dx,dz)>.05,v=keys.shift?9:5.8,l=Math.hypot(dx,dz)||1;
- player.position.x+=dx/l*v*dt;player.position.z+=dz/l*v*dt;
- player.position.x=THREE.MathUtils.clamp(player.position.x,-76,76);player.position.z=THREE.MathUtils.clamp(player.position.z,-76,76);
+ // Yaya hareketi: joystick'in analog değerlerini doğrudan kullan; keskin 8-yön geçişlerini önle.
+ const keyboardX=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ const keyboardZ=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ let moveX=joyPointer!==null?joyX:keyboardX,moveZ=joyPointer!==null?joyY:keyboardZ;
+ const inputLength=Math.hypot(moveX,moveZ),moving=inputLength>.10;
  if(moving){
-  const desired=Math.atan2(dx,dz);
+  const strength=Math.min(1,inputLength),normalX=moveX/inputLength,normalZ=moveZ/inputLength;
+  const speed=(keys.shift?8.2:5.8)*strength;
+  player.position.x+=normalX*speed*dt;player.position.z+=normalZ*speed*dt;
+  const desired=Math.atan2(normalX,normalZ);
   const delta=Math.atan2(Math.sin(desired-player.rotation.y),Math.cos(desired-player.rotation.y));
-  // Yön değişimini tek karede kırmak yerine ivmeli ve yumuşak döndür.
-  const turnAlpha=1-Math.exp(-dt*5.2);
-  player.rotation.y+=delta*turnAlpha;
-}
- walkPhase+=dt*(keys.shift?13:9);const swing=moving?Math.sin(walkPhase)*.62:0;
- leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.72;rightArm.rotation.x=swing*.72;
- torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.055:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);target=player.position
+  player.rotation.y+=delta*(1-Math.exp(-dt*10));
+ }
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-76,76);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-76,76);
+ walkPhase+=dt*(keys.shift?12:8.5);const swing=moving?Math.sin(walkPhase)*.55*Math.min(1,inputLength):0;
+ leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.68;rightArm.rotation.x=swing*.68;
+ torso.position.y=.8+(moving?Math.abs(Math.sin(walkPhase*2))*.045:0);head.position.y=1.48+(moving?Math.abs(Math.sin(walkPhase*2))*.028:0);target=player.position
 }
 if(target){
- const actor=driving&&car?car:player, yaw=actor.rotation.y||0, mobileView=matchMedia('(pointer:coarse)').matches;
+ const actor=driving&&car?car:player, yaw=actor.rotation.y||0, mobileView=lowPowerMobile;
+ if(cameraFollowYaw===null)cameraFollowYaw=yaw;
+ const yawDelta=Math.atan2(Math.sin(yaw-cameraFollowYaw),Math.cos(yaw-cameraFollowYaw));
+ cameraFollowYaw+=yawDelta*(1-Math.exp(-dt*8.5));
+ const followYaw=cameraFollowYaw;
  if(cameraMode==='first'){
-  // Yaya birinci şahıs: kamera göz hizasında, karakter modeli görüntüyü kapatmaz.
   const eyeY=driving?1.28:1.58,forward=driving?16:12;
   cameraPositionGoal.set(target.x,eyeY,target.z);
-  cameraLookGoal.set(target.x+Math.sin(yaw)*forward,eyeY-.04,target.z+Math.cos(yaw)*forward);
+  cameraLookGoal.set(target.x+Math.sin(followYaw)*forward,eyeY-.04,target.z+Math.cos(followYaw)*forward);
  }else{
   const base=mobileView?10.5:21,back=mobileView?9.5:19,zoom=cameraZoom;
-  cameraPositionGoal.set(target.x-Math.sin(yaw)*back*zoom,base*zoom,target.z-Math.cos(yaw)*back*zoom);
+  cameraPositionGoal.set(target.x-Math.sin(followYaw)*back*zoom,base*zoom,target.z-Math.cos(followYaw)*back*zoom);
   cameraLookGoal.set(target.x,.9*zoom,target.z);
  }
- // Birinci şahısta kamera oyuncuya daha sıkı bağlanır; üçüncü şahısta yumuşak takip korunur.
- const cameraEase=1-Math.exp(-dt*(cameraMode==='first'?12:7.2));
+ const cameraEase=1-Math.exp(-dt*(cameraMode==='first'?15:11));
  camera.position.lerp(cameraPositionGoal,cameraEase);
- cameraLookCurrent.lerp(cameraLookGoal,1-Math.exp(-dt*(cameraMode==='first'?15:9.5)));
+ cameraLookCurrent.lerp(cameraLookGoal,1-Math.exp(-dt*(cameraMode==='first'?17:13)));
  camera.lookAt(cameraLookCurrent);
 }
 if(!driving){const near=isNearCar();if(near!==wasNearCar){wasNearCar=near;updateUI()}}
