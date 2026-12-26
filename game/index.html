@@ -608,7 +608,46 @@ function drawMap(){
  mapCtx.restore();mapCtx.strokeStyle="#ff6b00";mapCtx.lineWidth=4;mapCtx.strokeRect(2,2,w-4,h-4);
  mapCtx.fillStyle="#fff";mapCtx.font="bold 13px sans-serif";mapCtx.fillText("DELTAXCAR • ŞEHİR HARİTASI",12,22);
 }
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);let target;
+
+/* DELTA-X GAMEPLAY EXPANSION v1
+   Ambient pedestrians, day/night, weather, fuel and vehicle condition. */
+let dxFuel=100,dxCondition=100,dxWeather=0,dxClock=0,dxHudTimer=0;
+const dxWalkers=[];
+const dxHud=document.createElement('div');
+dxHud.id='dxExpansionHud';
+dxHud.innerHTML='<div class="dx-line"><b>ARAÇ DURUMU</b><span id="dxFuelText">Yakıt %100</span></div><div class="dx-meter"><i id="dxFuelBar"></i></div><div class="dx-line"><span id="dxConditionText">Motor/kaporta %100</span><span id="dxWeatherText">Açık</span></div><div class="dx-meter"><i id="dxConditionBar"></i></div><div class="dx-actions"><button id="dxWeatherBtn">HAVA: AÇIK</button><button id="dxRepairBtn">SERVİS • ₺250</button></div>';
+Object.assign(dxHud.style,{position:'fixed',left:'18px',bottom:'18px',zIndex:'8',width:'220px',padding:'11px',border:'1px solid #41494e',borderRadius:'10px',background:'rgba(15,18,20,.9)',color:'#f4f5f5',font:'11px system-ui',backdropFilter:'blur(10px)'});
+document.body.appendChild(dxHud);
+const dxStyle=document.createElement('style');dxStyle.textContent='#dxExpansionHud .dx-line{display:flex;justify-content:space-between;gap:8px;margin:3px 0 6px}#dxExpansionHud .dx-line b{color:#ff8a32;letter-spacing:.6px}#dxExpansionHud .dx-meter{height:5px;background:#343a3f;border-radius:5px;overflow:hidden;margin-bottom:8px}#dxExpansionHud .dx-meter i{display:block;height:100%;width:100%;background:#ff8a32;transition:width .2s}#dxExpansionHud .dx-actions{display:flex;gap:6px}#dxExpansionHud button{flex:1;background:#252b2f;color:#fff;border:1px solid #596168;border-radius:5px;padding:7px 4px;font-size:9px;font-weight:800}#dxExpansionHud button:active{background:#ff6b00} @media(max-width:700px){#dxExpansionHud{left:8px;bottom:8px;width:174px;padding:7px;font-size:9px}#dxExpansionHud button{font-size:8px;padding:6px 2px}}';
+document.head.appendChild(dxStyle);
+function dxMakeWalker(){
+ const g=new THREE.Group(),skinM=mat(0xb98265),shirt=mat([0x34515c,0x6a4935,0x485b3c,0x4d4a68][Math.floor(Math.random()*4)]),trousers=mat(0x252a30);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.48,4,8),shirt);body.position.y=.93;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),skinM);head.position.y=1.36;g.add(head);
+ for(const x of [-.095,.095]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.065,.07,.48,7),trousers);leg.position.set(x,.31,0);g.add(leg);}
+ g.position.set(player.position.x+(Math.random()-.5)*30,0,player.position.z+(Math.random()-.5)*30);
+ scene.add(g);dxWalkers.push({g,angle:Math.random()*Math.PI*2,speed:.35+Math.random()*.35,turn:1+Math.random()*3});
+}
+for(let i=0;i<9;i++)dxMakeWalker();
+const dxRainGeo=new THREE.BufferGeometry(),dxRainCount=420,dxRainPos=new Float32Array(dxRainCount*3);
+for(let i=0;i<dxRainCount;i++){dxRainPos[i*3]=(Math.random()-.5)*48;dxRainPos[i*3+1]=Math.random()*22;dxRainPos[i*3+2]=(Math.random()-.5)*48;}
+dxRainGeo.setAttribute('position',new THREE.BufferAttribute(dxRainPos,3));
+const dxRain=new THREE.Points(dxRainGeo,new THREE.PointsMaterial({color:0xb9d8ed,size:.09,transparent:true,opacity:.72}));dxRain.visible=false;scene.add(dxRain);
+document.getElementById('dxWeatherBtn').addEventListener('click',()=>{dxWeather=(dxWeather+1)%3;const labels=['AÇIK','YAĞMUR','SİSLİ'];document.getElementById('dxWeatherBtn').textContent='HAVA: '+labels[dxWeather];document.getElementById('dxWeatherText').textContent=labels[dxWeather];dxRain.visible=dxWeather===1;scene.fog.density=0;scene.fog.near=dxWeather===2?12:42;scene.fog.far=dxWeather===2?62:(dxWeather===1?105:145);if(dxWeather===2)scene.fog.color.set(0x9aa5aa);else scene.fog.color.set(0x899398);});
+function dxRepair(){if(!car){toast('Önce aracını oluşturmalısın.');return;}if(cash<250){toast('Servis için ₺250 gerekiyor.');return;}cash-=250;dxFuel=100;dxCondition=100;updateUI();persist();toast('Servis tamamlandı: yakıt dolduruldu, araç onarıldı.');}
+document.getElementById('dxRepairBtn').addEventListener('click',dxRepair);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!e.repeat)dxRepair();});
+function dxUpdate(dt){
+ dxClock+=dt;dxHudTimer+=dt;
+ const phase=(dxClock/180)%1,day=Math.max(0,Math.sin(phase*Math.PI*2)*.5+.5);
+ sun.intensity=.45+day*2.05;sun.position.set(-12+Math.sin(phase*Math.PI*2)*12,10+day*18,10);
+ if(driving&&car&&Math.abs(carSpeed)>.5){dxFuel=Math.max(0,dxFuel-dt*(.012+Math.abs(carSpeed)*.0018));if(dxFuel<=0)carSpeed*=.96;}
+ for(const w of dxWalkers){w.turn-=dt;if(w.turn<=0){w.angle+=(Math.random()-.5)*1.8;w.turn=1+Math.random()*3;}w.g.position.x+=Math.sin(w.angle)*w.speed*dt;w.g.position.z+=Math.cos(w.angle)*w.speed*dt;w.g.rotation.y=w.angle;if(w.g.position.distanceTo(player.position)>38){w.g.position.set(player.position.x+(Math.random()-.5)*26,0,player.position.z+(Math.random()-.5)*26);}}
+ if(dxRain.visible){const p=dxRainGeo.attributes.position;for(let i=0;i<dxRainCount;i++){p.array[i*3+1]-=dt*18;if(p.array[i*3+1]<0){p.array[i*3+1]=18;p.array[i*3]=player.position.x+(Math.random()-.5)*48;p.array[i*3+2]=player.position.z+(Math.random()-.5)*48;}}p.needsUpdate=true;dxRain.position.set(player.position.x,0,player.position.z);}
+ if(dxHudTimer>.2){dxHudTimer=0;document.getElementById('dxFuelText').textContent='Yakıt %'+Math.round(dxFuel);document.getElementById('dxConditionText').textContent='Araç kondisyonu %'+Math.round(dxCondition);document.getElementById('dxFuelBar').style.width=dxFuel+'%';document.getElementById('dxConditionBar').style.width=dxCondition+'%';document.getElementById('dxConditionBar').style.background=dxCondition<35?'#e34d3e':'#ff8a32';}
+}
+
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);dxUpdate(dt);let target;
 if(assemblyAnimations.length){for(const a of assemblyAnimations){a.elapsed+=dt;if(a.elapsed<a.delay)continue;const t=THREE.MathUtils.clamp((a.elapsed-a.delay)/a.duration,0,1),ease=1-Math.pow(1-t,3);a.part.position.lerpVectors(a.from,new THREE.Vector3(0,0,0),ease);a.part.scale.setScalar(.12+.88*ease)}if(assemblyAnimations.every(a=>a.elapsed>=a.delay+a.duration)){assemblyAnimations=[];toast('Montaj tamamlandı! Aracın garajda hazır.')}}
 if(driving&&car){
  // Kademeli gaz, fren ve geri vites: W ileri, S fren/geri, A-D direksiyon.
