@@ -19,12 +19,13 @@ scene.add(new THREE.HemisphereLight(0xdcecff,0x59604b,2));const sun=new THREE.Di
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const asphalt=mat(0x343a3b),concrete=mat(0x777a73),grass=mat(0x536c42),wall=mat(0xb7ad98),roof=mat(0x51595b),orange=mat(0xd77935),blue=mat(0x385b72),dark=mat(0x20282b),glass= new THREE.MeshStandardMaterial({color:0x91b6c2,roughness:.25,metalness:.1});
 function box(x,y,z,sx,sy,sz,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
-function ground(x,z,sx,sz,material){return box(x,-.16,z,sx,.3,sz,material,false)}
-ground(0,0,220,220,grass);ground(0,0,17,220,asphalt);ground(0,0,220,15,asphalt);
+function ground(x,z,sx,sz,material,y=-.16){return box(x,y,z,sx,.3,sz,material,false)}
+// Zemin katmanlarini farkli yuksekliklerde tut: ust uste binen yuzeyler z-fighting yapmasin.
+ground(0,0,220,220,grass,-.30);ground(0,0,17,220,asphalt,-.12);ground(0,0,220,15,asphalt,-.12);
 for(let z=-100;z<=100;z+=10){box(0,.012,z,.13,.02,4,mat(0xd8d1b5),false)}
 for(let x=-100;x<=100;x+=10){box(x,.012,0,4,.02,.13,mat(0xd8d1b5),false)}
 // sidewalks and town blocks
-ground(-12,0,5,220,concrete);ground(12,0,5,220,concrete);ground(0,-12,220,5,concrete);ground(0,12,220,5,concrete);
+ground(-12,0,5,220,concrete,-.08);ground(12,0,5,220,concrete,-.08);ground(0,-12,220,5,concrete,-.08);ground(0,12,220,5,concrete,-.08);
 function building(x,z,w,d,h,color,garage=false){box(x,h/2,z,w,h,d,mat(color));box(x,h+.12,z,w+.35,.24,d+.35,roof);if(garage){box(x,h*.48,z+d/2+.08,w*.55,h*.72,.16,dark);box(x,h*.48,z+d/2+.18,w*.48,h*.65,.08,mat(0x333c40));box(x,h*.48,z+d/2+.25,w*.44,h*.6,.04,mat(0x8c8b7e));}else{for(let xx=x-w/3;xx<x+w/2;xx+=w/2){box(xx,h*.65,z+d/2+.06,1.2,1.1,.12,glass,false)}}}
 building(-25,-24,23,18,8,0x9a8068,true);building(-25,-47,23,18,8,0x8d9896,true);building(-25,1,23,18,8,0xb4a58d,true);building(-25,25,23,18,8,0x887b6b,true);
 building(28,-27,24,20,10,0xc3b69d);building(28,-52,24,18,8,0x9a9d91);building(29,24,25,20,9,0xb2a58e);building(30,50,22,18,8,0x8f9d9b);
