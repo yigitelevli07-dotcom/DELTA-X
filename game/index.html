@@ -189,6 +189,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:11px 13px;
 <script>
 /* Açılış ekranı, Three.js modülü yüklenemese bile dokunmayla kapanabilsin. */
 document.getElementById('startBtn').addEventListener('click', function () {
+  /* Mobil cihazlarda oyunu yatay ekrana kilitlemeyi dene (destekleyen tarayıcılarda). */
+  if (matchMedia('(pointer:coarse)').matches && screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function(){}); }
   document.getElementById('intro').style.display = 'none';
   document.getElementById('bootStatus').style.display = 'block';
   document.getElementById('bootStatus').textContent = 'OYUN YÜKLENİYOR...';
@@ -771,6 +773,58 @@ const oldUpdateUI=updateUI;
 loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 updateUI();
 </script>
+
+<style id="mobile-landscape-gameplay">
+/* Telefon yatay oynanış düzeni */
+@media (orientation:landscape) and (max-width:950px) and (pointer:coarse) {
+  html,body,#game { width:100%;height:100%;height:100dvh;overflow:hidden; }
+  body { position:fixed;inset:0;overscroll-behavior:none;touch-action:none; }
+  #game, #game canvas { position:fixed;inset:0;width:100%;height:100%; }
+  #rotateNotice { display:none!important; }
+  .topbar { top: max(5px,env(safe-area-inset-top));left:max(7px,env(safe-area-inset-left));right:max(7px,env(safe-area-inset-right)); }
+  .brand { padding:4px 7px;font-size:10px;letter-spacing:1px; }
+  .brand span { font-size:7px!important; }
+  .status { padding:4px 6px;font-size:8px; }
+  /* Sol üstte dar, yatay görev kartı */
+  .panel { top:34px!important;left:max(7px,env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;width:min(37vw,260px)!important;max-width:260px!important;max-height:36dvh!important;overflow:hidden!important;padding:5px!important; }
+  .panel>.eyebrow,.panel>h1,.panel>.task-note,.panel>.meter,.panel>.eyebrow[style],.panel>.part:not(.task-item),.panel>.craftBtn,.panel>#buildBtn,.panel>#driveBtn,.panel>#saveNote { display:none!important; }
+  .panel .task-track { display:flex!important;flex-direction:row!important;gap:3px!important;width:100%;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;touch-action:pan-x!important; }
+  .panel .task-track::-webkit-scrollbar { display:none; }
+  .panel .task-track .task-item { flex:0 0 62px!important;min-width:62px!important;min-height:31px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:3px 4px!important;border:0!important;border-right:1px solid #394147!important;background:#202529!important;border-radius:4px!important;font-size:7px!important;line-height:1.1!important; }
+  .panel .task-track .task-item span,.panel .task-track .task-item strong { font-size:7px!important;white-space:nowrap!important; }
+  #mapCanvas { top:max(7px,env(safe-area-inset-top))!important;right:max(8px,env(safe-area-inset-right))!important;bottom:auto!important;left:auto!important;width:82px!important;height:82px!important;border-radius:8px!important; }
+  #mapCanvas.expanded { left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:min(76dvh,76vw)!important;height:min(76dvh,76vw)!important; }
+  #viewControls { left:50%!important;bottom:max(6px,env(safe-area-inset-bottom))!important;gap:4px!important; }
+  .view-btn { padding:5px 7px!important;font-size:8px!important;border-radius:6px!important; }
+  .touch-ui { display:block!important; }
+  .touch-pad { left:max(10px,env(safe-area-inset-left))!important;bottom:max(8px,env(safe-area-inset-bottom))!important;width:104px!important;height:104px!important; }
+  .joystick-base { width:92px!important;height:92px!important; }
+  .joystick-stick { width:40px!important;height:40px!important; }
+  .touch-actions { right:max(10px,env(safe-area-inset-right))!important;bottom:max(9px,env(safe-area-inset-bottom))!important;gap:6px!important; }
+  .touch-action { width:54px!important;height:54px!important;font-size:9px!important; }
+  .touch-action.secondary-touch { width:43px!important;height:43px!important;font-size:8px!important; }
+  #dxExpansionHud { left:50%!important;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom))!important;width:154px!important;padding:5px!important;font-size:8px!important; }
+  #dxExpansionHud .dx-line { margin:2px 0 3px!important; }
+  #dxExpansionHud .dx-meter { height:3px!important;margin-bottom:4px!important; }
+  #dxExpansionHud button { padding:4px 2px!important;font-size:7px!important; }
+  .toast { top:42px!important;max-width:55vw;font-size:10px;padding:6px 9px; }
+  .overlay { padding:8px!important; }
+  .garage-select { width:min(620px,96vw)!important;max-height:94dvh!important;padding:10px!important;overflow:auto!important; }
+  .garage-select h2 { font-size:clamp(16px,3.5dvh,22px)!important;margin:3px 0 5px!important; }
+  .garage-select p { font-size:10px;margin:4px 0!important; }
+  .car-grid { grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin:7px 0!important; }
+  .car-choice { padding:5px 3px!important;gap:3px!important; }
+  .car-art { height:40px!important;font-size:27px!important; }
+  .car-choice b { font-size:9px!important; }
+  .car-choice small { font-size:7px!important; }
+  .selected-note { font-size:9px!important; }
+  #startBtn { margin-top:6px!important;padding:7px!important;font-size:10px!important; }
+}
+@media (orientation:portrait) and (max-width:950px) and (pointer:coarse) {
+  #rotateNotice { display:flex!important; }
+}
+</style>
+
 </body></html>
 <style>
 /* Kaydırılabilir görev şeridi: tamamlananlar listenin sonuna taşınır. */
