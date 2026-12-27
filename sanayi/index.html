@@ -95,7 +95,7 @@ function building(x,z,w,d,h,color,garage=false){const plaster=mat(color,.92);pla
 // Açık servis yapısı: müşteri aracı ön kapıdan içeri girebilir.
 ground(-25,-24,22.5,17.5,concrete,-.015);
 box(-36.3,4,-24,.4,8,18,wall);box(-13.7,4,-24,.4,8,18,wall);
-box(-25,4,-33,23,.4,.4,wall);
+box(-25,4,-33,23,8,.4,wall);
 box(-33.25,4,-15,6.5,8,.4,wall);box(-16.75,4,-15,6.5,8,.4,wall);
 box(-25,7.65,-15,10,.7,.4,wall);
 box(-25,8.15,-24,23,.5,18,roof);
@@ -145,7 +145,7 @@ box(-38,.55,-14.05,1.2,1.1,.8,orange);box(-38,1.15,-14.05,1.25,.12,.85,dark);
 // Dükkan dışındaki tüm binalar ve benzinlik yapısı kaldırıldı; şehir açık ve ferah bırakıldı.
 // trees
 function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,9),mat(0x61452e));trunk.position.set(x,1,z);trunk.castShadow=true;scene.add(trunk);const foliage=mat(0x3e673d,.95);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,2),foliage);crown.position.set(x,3,z);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),mat(0x527c43));crown2.position.set(x+.65,3.45,z-.25);crown2.castShadow=true;scene.add(crown2)}
-for(let i=0;i<35;i++){let x=(i%7)*16-50,z=Math.floor(i/7)*32-60;if(Math.abs(x)>17&&Math.abs(z)>17)tree(x,z)}
+for(let i=0;i<35;i++){let x=(i%7)*16-50,z=Math.floor(i/7)*32-60;if(Math.abs(x)>17&&Math.abs(z)>17&&!(x>-37&&x<-13&&z>-34&&z<-14))tree(x,z)}
 // cars
 function makeCar(x,z,color){const g=new THREE.Group();const paint=mat(color,.38,.32);paint.clearcoat=.7;paint.clearcoatRoughness=.22;const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.72,4.2),paint);body.position.y=.85;body.castShadow=true;body.receiveShadow=true;g.add(body);const hood=new THREE.Mesh(new THREE.BoxGeometry(2.08,.16,1.15),paint);hood.position.set(0,1.22,1.38);g.add(hood);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.75,2.1),glass);cabin.position.set(0,1.55,-.15);cabin.castShadow=true;g.add(cabin);const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(1.52,.09,1.25),dark);roofPanel.position.set(0,1.94,-.12);g.add(roofPanel);for(const xx of [-.72,.72]){const headlamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.06),mat(0xffedc4,.3));headlamp.position.set(xx,.98,2.13);g.add(headlamp);const tail=new THREE.Mesh(new THREE.BoxGeometry(.38,.2,.06),mat(0x9f241d,.35));tail.position.set(xx,.98,-2.13);g.add(tail)}for(const xx of [-1,1])for(const zz of [-1.35,1.35]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,24),mat(0x17191a,1));tire.rotation.z=Math.PI/2;tire.position.set(xx*1.05,.48,zz);g.add(tire);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.265,16),mat(0x9da5a7,.32,.8));rim.rotation.z=Math.PI/2;rim.position.copy(tire.position);g.add(rim)}g.position.set(x,0,z);scene.add(g);return g}
 const parked=[makeCar(-14,-29,0x7c342b),makeCar(-14,-46,0x9a9a8a),makeCar(14,32,0x31566a),makeCar(5,-7,0x4d6849)];
