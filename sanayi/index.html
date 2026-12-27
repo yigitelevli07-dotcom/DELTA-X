@@ -76,7 +76,7 @@
 #tutorialGuide.done{border-color:#79ce98;background:linear-gradient(145deg,#183328f2,#0d1519f2)}
 #tutorialReopen{position:fixed;z-index:31;top:34px;left:10px;display:none;border:1px solid #ffbd6880;border-radius:9px;padding:8px 10px;background:#17252d;color:#fff;font-size:11px;font-weight:900}@media(pointer:coarse){#tutorialReopen{top:calc(76px + env(safe-area-inset-top));left:8px;padding:6px 8px;font-size:9px}#tutorialGuide{top:calc(76px + env(safe-area-inset-top));left:8px;right:auto;transform:none;width:min(270px,calc(100vw - 16px));max-height:34vh;overflow-y:auto;padding:8px 9px;border-radius:10px}#tutorialGuide .tutorialTop{gap:7px;margin-bottom:4px}#tutorialGuide .tutorialKicker{font-size:9px;letter-spacing:.9px}#tutorialGuide .tutorialCount{font-size:10px}#tutorialGuide h3{font-size:13px;margin:3px 0 4px}#tutorialGuide p{font-size:10px;line-height:1.3}#tutorialGuide .tutorialActions{margin-top:7px}#tutorialGuide button{padding:6px 8px;font-size:10px}}
 </style>
-<script>(()=>{const v="20261228-0030";const u=new URL(location.href);if(u.searchParams.get("build")!==v){u.searchParams.set("build",v);location.replace(u.pathname+u.search+u.hash)}})()</script>
+<script>(()=>{const v="20261227-2310";const u=new URL(location.href);if(u.searchParams.get("build")!==v){u.searchParams.set("build",v);location.replace(u.pathname+u.search+u.hash)}})()</script>
 </head>
 <body>
 <div id="hud"><div class="top"><div class="pill brand">SANAYİ SİMULATOR</div><div class="pill" id="money">₺ 2.500</div><div class="pill" id="mode">YAYA</div></div><div class="right"><button id="camera">KAMERA: 1. ŞAHIS</button><button id="mapBtn">HARİTA</button><button id="tabletToggle">TABLET</button><button id="exit" onclick="location.href='/'">SİTEYE DÖN</button></div><div class="bottom">WASD: Hareket · SHIFT: Koş · E: Etkileşim / Araca bin · C: Kamera · Ekranı sürükle: Bakış</div><div class="prompt" id="prompt">E — Etkileşim</div><div class="mobile"><div class="cluster"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="touchActions"><button id="touchSprint" aria-pressed="false">KOŞ: KAPALI</button><button id="touchCamera">KAMERA: 1. ŞAHIS</button><button id="touchE">ETKİLEŞİM</button></div></div>
@@ -154,46 +154,42 @@ const solidWalls=[];
 function addSolidWall(x,z,w,d){solidWalls.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});}
 function blockedAt(x,z,radius=.48,escapeFrom=null){for(const wall of solidWalls){const px=Math.max(wall.minX,Math.min(x,wall.maxX)),pz=Math.max(wall.minZ,Math.min(z,wall.maxZ));const dx=x-px,dz=z-pz;if(dx*dx+dz*dz<radius*radius)return true;}if(typeof parked!=='undefined'){for(const vehicle of parked){if(!vehicle||!vehicle.visible)continue;const rot=vehicle.rotation.y||0;const clearance=(px,pz)=>{const dx=px-vehicle.position.x,dz=pz-vehicle.position.z,lx=dx*Math.cos(rot)-dz*Math.sin(rot),lz=dx*Math.sin(rot)+dz*Math.cos(rot);return Math.max(Math.abs(lx)/(1.42+radius),Math.abs(lz)/(2.35+radius));};const nextClearance=clearance(x,z);if(nextClearance<1){const currentClearance=escapeFrom?clearance(escapeFrom.x,escapeFrom.z):1;if(!escapeFrom||currentClearance>=1||nextClearance<=currentClearance+.0001)return true;}}}return false;}
 function building(x,z,w,d,h,color,garage=false){addSolidWall(x,z,w,d);const plaster=mat(color,.92);plaster.map=wall.map;plaster.map.repeat.set(Math.max(2,w/5),Math.max(2,h/3));box(x,h/2,z,w,h,d,plaster);box(x,h+.12,z,w+.35,.24,d+.35,roof);box(x,h*.12,z+d/2+.09,w,.22,.18,mat(0x665f53),false);if(garage){box(x,h*.48,z+d/2+.08,w*.58,h*.76,.16,dark);box(x,h*.48,z+d/2+.18,w*.51,h*.69,.08,mat(0x333c40));box(x,h*.48,z+d/2+.25,w*.47,h*.63,.04,mat(0x8c8b7e));for(let yy=.35;yy<h*.85;yy+=.55)box(x,h*.48-h*.38+yy,z+d/2+.29,w*.46,.035,.025,mat(0x666b68),false);}else{for(let xx=x-w/3;xx<x+w/2;xx+=w/2){box(xx,h*.65,z+d/2+.06,1.2,1.1,.12,glass,false);box(xx,h*.65,z+d/2+.13,1.28,.07,.08,dark,false)}}}
-// Blender atölye modelinden bağımsız, oyun tarafında daima çizilen ana duvarlar.
+// Açık servis yapısı: müşteri aracı ön kapıdan içeri girebilir.
 ground(-25,-24,22.5,17.5,concrete,-.015);
-const shopWall=mat(0x777f80,.92), shopWallTrim=mat(0x424c50,.78), shopWallBase=mat(0x555d5e,.9);
-function workshopWall(x,y,z,w,h,d){
- box(x,y,z,w,h,d,shopWall);
- box(x,y-h*.43,z,w+.08,.48,d+.08,shopWallBase);
- box(x,y+h*.46,z,w+.12,.22,d+.12,shopWallTrim);
-}
-workshopWall(-36.3,3.75,-24,.4,7.5,18);
-workshopWall(-13.7,3.75,-24,.4,7.5,18);
-workshopWall(-25,3.75,-33,23,7.5,.4);
-// Ön cephe, garaj açıklığını kapatmadan iki yan duvar ve üst lento.
-workshopWall(-33.25,3.6,-15,6.5,7.2,.4);
-workshopWall(-16.75,3.6,-15,6.5,7.2,.4);
-box(-25,7.15,-15,10.5,.55,.48,shopWallTrim);
-// DÜKKÂN ÇATISI: çift eğimli metal çatı, dış duvar ölçülerine tam oturur.
-const workshopRoof=mat(0x3d474b,.58,.42);
-const roofLeft=box(-30.85,8.24,-24,12.25,.24,18.85,workshopRoof);
-roofLeft.rotation.z=.108;
-const roofRight=box(-19.15,8.24,-24,12.25,.24,18.85,workshopRoof);
-roofRight.rotation.z=-.108;
-// Mahya kaplaması ve saçak kenarları.
-box(-25,8.92,-24,.62,.34,19.05,shopWallTrim);
-for(const x of [-36.62,-13.38])box(x,7.58,-24,.28,.18,18.95,shopWallTrim);
-for(let z=-32.8;z<=-15.2;z+=2.2){
- const ribL=box(-30.85,8.31,z,12.12,.045,.055,shopWallTrim,false);ribL.rotation.z=.108;
- const ribR=box(-19.15,8.31,z,12.12,.045,.055,shopWallTrim,false);ribR.rotation.z=-.108;
-}
-for(const x of [-36.72,-13.28])box(x,7.45,-24,.22,.16,18.9,mat(0x252e32,.55,.55));
-
 addSolidWall(-36.3,-24,.4,18);addSolidWall(-13.7,-24,.4,18);addSolidWall(-25,-33,23,.4);addSolidWall(-33.25,-15,6.5,.4);addSolidWall(-16.75,-15,6.5,.4);
+box(-36.3,4,-24,.4,8,18,wall);box(-13.7,4,-24,.4,8,18,wall);
+box(-25,4,-33,23,8,.4,wall);
+box(-33.25,4,-15,6.5,8,.4,wall);box(-16.75,4,-15,6.5,8,.4,wall);
+box(-25,7.65,-15,10,.7,.4,wall);
+box(-25,8.15,-24,23,.5,18,roof);
 const garageDoorGroup=new THREE.Group();
 for(let yy=.45;yy<=5.65;yy+=.62){const slat=new THREE.Mesh(new THREE.BoxGeometry(9.2,.52,.16),mat(0x596166,.72,.35));slat.position.set(0,yy,0);garageDoorGroup.add(slat);const line=new THREE.Mesh(new THREE.BoxGeometry(9.2,.035,.18),orange);line.position.set(0,yy-.25,.015);garageDoorGroup.add(line);}
 garageDoorGroup.position.set(-25,6.5,-14.72);scene.add(garageDoorGroup);
+// Servis içi aydınlatma ve çalışma tezgâhı.
+for(const x of [-31,-19]){const lamp=new THREE.PointLight(0xffd39a,1.4,13);lamp.position.set(x,6,-23);scene.add(lamp)}
+addSolidWall(-31,-31,3.1,1.05);box(-31,.585,-31,3,.9,.8,dark);box(-31,1.085,-31,3,.12,.85,orange);
+// Görünür sanayi ekipmanları: takım dolapları, panolar, lastikler ve lift.
+for(const x of [-34,-16]){
+ addSolidWall(x,-21,.95,.95);addSolidWall(x,-27,1.7,.45);
+ box(x,1.25,-21,.75,2.5,.75,mat(0x26343a));box(x,2.55,-21,.82,.12,.82,orange);
+ for(let y=.55;y<2.25;y+=.48){box(x,y,-20.59,.55,.055,.035,mat(0x8c9698),false);box(x,y+.16,-20.57,.1,.12,.04,dark,false)}
+ box(x,3.15,-27,1.5,1.1,.18,mat(0x344148));for(let y=2.8;y<3.55;y+=.22)for(let xx=x-.5;xx<=x+.5;xx+=.25)box(xx,y,-26.88,.12,.12,.08,mat(0xe2a34a),false);
+}
+// Duvar boyunca raflar ve yedek parça kutuları.
+for(const z of [-29,-25,-21]){addSolidWall(-34.7,z,1.35,2.25);box(-34.7,1.6,z,1.1,.12,2.1,dark);box(-34.7,2.6,z,1.1,.12,2.1,dark);for(const y of [1.95,2.95])for(let k=-1;k<=1;k++)box(-34.7,y,z+k*.55,.65,.55,.42,mat(k===0?0x9b5934:0x65747a));}
+// Lastik istifi.
+addSolidWall(-32.1,-29,1.25,1.25);for(let i=0;i<3;i++){const tire=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,10,20),mat(0x17191b,.98));tire.rotation.x=Math.PI/2;tire.position.set(-32.1,.295+i*.32,-29);scene.add(tire)}
+// Hidrolik lift kolonları ve kolları.
+for(const x of [-32.8,-17.2]){box(x,5.45,-25,.55,.22,.55,dark);box(x< -25?x+.8:x-.8,.55,-25,1.65,.16,.22,mat(0x3b4549));}
+// Motor sehpası, kriko ve alet tezgâhı.
+box(-19,.585,-31,2.7,.9,.8,mat(0x344148));box(-19,1.085,-31,2.8,.12,.9,orange);
+for(let x=-19.9;x<=-18.1;x+=.45){const tool=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.65,8),mat(0xc3c9c7,.35,.8));tool.position.set(x,1.505,-30.9);tool.rotation.z=.18;scene.add(tool)}
+addSolidWall(-19,-27.8,1.55,1.3);box(-19,.95,-27.8,1.45,1.15,1.2,mat(0x344148));
+const engine=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.05,.9),mat(0x697276,.65,.65));engine.position.set(-19,2.05,-27.8);engine.castShadow=true;scene.add(engine);
+const engineTop=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.2,12),mat(0x252c30,.5,.6));engineTop.position.set(-19,2.65,-27.8);scene.add(engineTop);
+// Tavan aydınlatmaları.
+for(const x of [-31,-25,-19]){box(x,7.45,-23,2.8,.12,.55,mat(0xffe2a6,.35),false);const light=new THREE.PointLight(0xffd9a1,1.1,12);light.position.set(x,6.8,-23);scene.add(light)}
 
-// Atölye iç tasarımı eski dükkân kabuğunun içinde kalır; dış ölçüler oyun geometrisinde sabittir.
-loadBlenderModel('./assets/models/workshop.glb?v=20261228-0030',{fitSize:21.5,position:[-25,0,-24]}).then(model=>{
- if(!model)return;
- scene.add(model);
-});
 // ANA OTO MEKANİK DÜKKÂNI: belirgin cephe, tabela, servis kapısı ve ekipmanlar.
 const shopSignCanvas=document.createElement('canvas');shopSignCanvas.width=1024;shopSignCanvas.height=256;const signCtx=shopSignCanvas.getContext('2d');signCtx.fillStyle='#182329';signCtx.fillRect(0,0,1024,256);signCtx.fillStyle='#f2a343';signCtx.fillRect(0,0,1024,18);signCtx.fillRect(0,238,1024,18);signCtx.fillStyle='#fff1d8';signCtx.font='bold 104px Arial';signCtx.textAlign='center';signCtx.fillText('USTA OTO MEKANİK',512,142);signCtx.fillStyle='#ffb347';signCtx.font='bold 34px Arial';signCtx.fillText('ÖZEL SERVİS  •  BAKIM  •  ONARIM',512,202);const signTex=new THREE.CanvasTexture(shopSignCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
 box(-25,7.05,-14.48,15.5,2.35,.34,dark,false);const sign=new THREE.Mesh(new THREE.PlaneGeometry(15.1,2.05),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(-25,7.05,-14.27);scene.add(sign);
