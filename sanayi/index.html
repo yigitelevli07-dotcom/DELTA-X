@@ -155,6 +155,64 @@ for(const x of [-39,-35,-15,-11]){const tireStack=new THREE.Group();for(let j=0;
 // trees
 function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,9),mat(0x61452e));trunk.position.set(x,1,z);trunk.castShadow=true;scene.add(trunk);const foliage=mat(0x3e673d,.95);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,2),foliage);crown.position.set(x,3,z);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),mat(0x527c43));crown2.position.set(x+.65,3.45,z-.25);crown2.castShadow=true;scene.add(crown2)}
 for(let i=0;i<35;i++){let x=(i%7)*16-50,z=Math.floor(i/7)*32-60;if(Math.abs(x)>17&&Math.abs(z)>17&&!(x>-55&&x<-5&&z>-42&&z<-5))tree(x,z)}
+// SANAYİ SİTESİ ÇEVRESİ: atölye sıraları, yan yollar, kaldırımlar ve sokak donatıları.
+ground(0,-48,190,9,asphalt,-.105);
+ground(0,-41.5,190,3.2,concrete,-.075);
+for(let x=-92;x<=92;x+=9){box(x,.018,-48,4.2,.025,.12,mat(0xe4dfc9),false)}
+ground(0,-68,190,2.8,concrete,-.075);
+building(-72,-59,17,12,5.8,0xb7a58b);
+building(-48,-59,17,12,5.8,0x9eabb0);
+building(-24,-59,17,12,5.8,0xc2b8a4);
+building(0,-59,17,12,5.8,0x9b9b8d);
+building(24,-59,17,12,5.8,0xb4a18d);
+building(48,-59,17,12,5.8,0x8e9da0);
+building(72,-59,17,12,5.8,0xb7ad98);
+ground(56,-8,8,150,asphalt,-.105);
+ground(49,-8,3,150,concrete,-.075);
+for(const z of [-61,-34,-7,20,47])building(70,z,15,18,5.5,z%2?0xb5a58d:0x9caeb0);
+function tradeSign(x,z,label,color=0xe0a14d){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');
+ q.fillStyle='#202a2e';q.fillRect(0,0,512,128);q.fillStyle=color;q.fillRect(0,0,512,12);q.fillRect(0,116,512,12);
+ q.fillStyle='#fff4df';q.font='bold 48px Arial';q.textAlign='center';q.fillText(label,256,80);
+ const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(10.5,2.5),new THREE.MeshBasicMaterial({map:tx}));
+ p.position.set(x,3.9,z+6.12);scene.add(p);
+ box(x,5.25,z+6.05,11,.18,.55,orange,false);
+}
+tradeSign(-72,-59,'LASTİK & JANT');
+tradeSign(-48,-59,'YEDEK PARÇA',0x6d9db0);
+tradeSign(-24,-59,'KAPORTA',0xd58b4c);
+tradeSign(0,-59,'OTO ELEKTRİK',0x6d9db0);
+tradeSign(24,-59,'EGZOZCU');
+tradeSign(48,-59,'YAĞ & FİLTRE',0x6d9db0);
+for(const z of [-61,-34,-7,20,47])tradeSign(70,z,'SANAYİ ESNAFI',0x6d9db0);
+function streetLamp(x,z){
+ const pole=mat(0x454d50,.72,.45),glow=mat(0xffe3a8,.3);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,6.2,10),pole);shaft.position.set(x,3.1,z);shaft.castShadow=true;scene.add(shaft);
+ box(x+.75,6.05,z,.12,.12,1.5,pole,false);
+ box(x+1.35,5.95,z,.65,.16,.42,glow,false);
+ const light=new THREE.PointLight(0xffd49a,.55,13);light.position.set(x+1.25,5.65,z);scene.add(light);
+}
+for(let x=-84;x<=84;x+=28){streetLamp(x,-44);streetLamp(x,-72)}
+for(let z=-58;z<=44;z+=26)streetLamp(51,z);
+function utilityPole(x,z){
+ const p=mat(0x66533c,.9);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,7,8),p);shaft.position.set(x,3.5,z);scene.add(shaft);
+ box(x,6.8,z,2.1,.13,.14,p,false);
+ for(let dx of [-.75,0,.75]){const ins=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.42,8),mat(0x30383a));ins.position.set(x+dx,7.05,z);scene.add(ins)}
+}
+for(const x of [-90,-30,30,90])utilityPole(x,-51);
+function barrel(x,z,color=0x496a78){
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.05,16),mat(color,.72,.25));body.position.set(x,.53,z);body.castShadow=true;scene.add(body);
+ for(const y of [.18,.88]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,6,16),mat(0x9ca4a3,.5,.65));ring.rotation.x=Math.PI/2;ring.position.set(x,y,z);scene.add(ring)}
+}
+for(const [x,z] of [[-80,-51],[-44,-51],[-4,-51],[36,-51],[76,-51]]){barrel(x,z);barrel(x+1,z,0x8c5936)}
+function dumpster(x,z){
+ const bin=mat(0x405b50,.9),lid=mat(0x263a32,.9);
+ box(x,.72,z,2.4,1.35,1.35,bin);box(x,1.43,z,2.55,.16,1.45,lid);
+ for(const dx of [-.85,.85]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.12,10),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x+dx,.18,z+.68);scene.add(wheel)}
+}
+dumpster(-89,-66);dumpster(88,-66);dumpster(57,58);
+
 // cars
 function makeCar(x,z,color,style="sedan",brand="GENEL"){const g=new THREE.Group();const paint=mat(color,.38,.32);paint.clearcoat=.7;paint.clearcoatRoughness=.22;const isSuv=style==="suv",isHatch=style==="hatchback",isPickup=style==="pickup";const length=isPickup?4.8:isHatch?3.65:4.2,height=isSuv?1.95:1.55;const body=new THREE.Mesh(new THREE.BoxGeometry(isPickup?2.25:2.15,.72,length),paint);body.position.y=.85;body.castShadow=true;body.receiveShadow=true;g.add(body);const hood=new THREE.Mesh(new THREE.BoxGeometry(2.08,.16,1.15),paint);hood.position.set(0,1.22,length*.33);g.add(hood);const cabin=new THREE.Mesh(new THREE.BoxGeometry(isSuv?1.78:1.7,isSuv?.9:.75,isPickup?1.85:isHatch?1.85:2.1),glass);cabin.position.set(0,isSuv?1.65:1.55,isPickup?-.55:isHatch?-.1:-.15);cabin.castShadow=true;g.add(cabin);const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(1.52,.09,isSuv?1.55:1.25),dark);roofPanel.position.set(0,isSuv?2.12:1.94,isPickup?-.55:-.12);g.add(roofPanel);if(isPickup){const bed=new THREE.Mesh(new THREE.BoxGeometry(1.8,.18,1.35),dark);bed.position.set(0,1.2,-1.55);g.add(bed)}for(const xx of [-.72,.72]){const headlamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.06),mat(0xffedc4,.3));headlamp.position.set(xx,.98,length/2+.03);g.add(headlamp);const tail=new THREE.Mesh(new THREE.BoxGeometry(.38,.2,.06),mat(0x9f241d,.35));tail.position.set(xx,.98,-length/2-.03);g.add(tail)}for(const xx of [-1,1])for(const zz of [-length*.32,length*.32]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,24),mat(0x17191a,1));tire.rotation.z=Math.PI/2;tire.position.set(xx*(isPickup?1.12:1.05),.48,zz);g.add(tire);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.265,16),mat(0x9da5a7,.32,.8));rim.rotation.z=Math.PI/2;rim.position.copy(tire.position);g.add(rim)}const badge=new THREE.Mesh(new THREE.BoxGeometry(.48,.13,.035),mat(0xc5cbd0,.35,.8));badge.position.set(0,.98,length/2+.075);g.add(badge);g.userData.brand=brand;g.userData.style=style;g.position.set(x,0,z);scene.add(g);return g}
 const parked=[makeCar(-14,-29,0x7c342b,"sedan","BMW"),makeCar(-14,-46,0x9a9a8a,"hatchback","VOLKSWAGEN"),makeCar(14,32,0x31566a,"suv","TOYOTA"),makeCar(5,-7,0x4d6849,"pickup","FORD")];
