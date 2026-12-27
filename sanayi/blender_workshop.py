@@ -34,9 +34,6 @@ def torus(name, loc, major, minor, mat, rotation=(math.pi/2,0,0)):
     if mat:o.data.materials.append(mat)
     return o
 # Main shell: open front for customer vehicles, solid side and rear walls.
-cube('Left insulated wall',(-11.05,4,0),(.4,8,17.5),wall)
-cube('Right insulated wall',(11.05,4,0),(.4,8,17.5),wall)
-cube('Rear wall',(0,4,8.55),(22.5,8,.4),wall)
 cube('Rear upper fascia',(0,7.65,8.25),(22.5,.7,.5),steel)
 # Structural roof trusses and partial canopy: keeps the service bay bright and readable.
 for x in [-10.4,-5.2,0,5.2,10.4]:
