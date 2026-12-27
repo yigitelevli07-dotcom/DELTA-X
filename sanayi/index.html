@@ -203,32 +203,50 @@ let last=performance.now();let gameStarted=false;
 const startButton=document.getElementById('start');
 function startGame(){
  if(gameStarted)return;
+ const intro=document.getElementById('intro');
  try{
-  const intro=document.getElementById('intro');
-  if(!intro||typeof animate!=='function'||!renderer||!scene||!camera)throw new Error('Oyun sahnesi henüz hazır değil.');
+  if(!intro)throw new Error('Başlangıç ekranı bulunamadı.');
+  if(typeof animate!=='function'||!renderer||!scene||!camera)throw new Error('3D sahne yüklenemedi. Sayfayı yenileyip tekrar dene.');
   gameStarted=true;
   startButton.disabled=true;
   startButton.textContent='OYUN AÇILIYOR...';
   intro.style.display='none';
+  // İlk kareyi başlat; animasyon döngüsü sonraki kareleri kendi sürdürür.
   last=performance.now();
-  requestAnimationFrame(t=>{last=t;animate(t)});
+  requestAnimationFrame(()=>{
+   try{
+    last=performance.now();
+    animate(last);
+    startButton.textContent='OYUN BAŞLADI';
+   }catch(error){
+    gameStarted=false;
+    intro.style.display='grid';
+    startButton.disabled=false;
+    startButton.textContent='TEKRAR DENE';
+    const help=document.querySelector('#intro .help');
+    if(help)help.textContent='Oyun başlatılamadı: '+(error?.message||'3D başlatma hatası');
+    console.error('SANAYİ SIMULATOR ilk kare hatası:',error);
+   }
+  });
   setTimeout(()=>{try{if(typeof spawnCustomer==='function')spawnCustomer()}catch(error){console.error('Müşteri oluşturulamadı:',error)}},3500);
+  // Tam ekran isteği oyun döngüsünün başlamasını bekletmez.
   if(matchMedia('(pointer:coarse)').matches){
-   const full=document.documentElement.requestFullscreen?.();
-   if(full&&typeof full.catch==='function')full.catch(()=>{});
-   try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(e){}
+   try{const full=document.documentElement.requestFullscreen?.();full?.catch?.(()=>{});}catch(e){}
+   try{const lock=screen.orientation?.lock?.('landscape');lock?.catch?.(()=>{});}catch(e){}
   }
  }catch(error){
   gameStarted=false;
   if(startButton){startButton.disabled=false;startButton.textContent='TEKRAR DENE'}
-  const intro=document.getElementById('intro');if(intro)intro.style.display='grid';
+  if(intro)intro.style.display='grid';
   const help=document.querySelector('#intro .help');
   if(help)help.textContent='Oyun başlatılamadı: '+(error?.message||'bilinmeyen hata')+' Sayfayı yenileyip tekrar deneyebilirsin.';
-  console.error('SANAYİ SİMULATOR başlatma hatası:',error);
+  console.error('SANAYİ SIMULATOR başlatma hatası:',error);
  }
 }
+window.startSanayiGame=startGame;
+// Dokunmatik cihazlarda pointerdown, masaüstünde click; çift tetikleme gameStarted ile engellenir.
+startButton.addEventListener('pointerdown',event=>{event.preventDefault();startGame();},{passive:false});
 startButton.addEventListener('click',startGame);
-startButton.addEventListener('pointerup',()=>{if(!gameStarted)startGame()});
 window.addEventListener('error',event=>{
  if(gameStarted&&event.error){
   console.error('Oyun çalışma hatası:',event.error);
