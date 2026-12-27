@@ -26,9 +26,11 @@ jobs:
       - name: Install Blender for asset generation
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Build Blender workshop model
-        run: blender --background --python sanayi/blender_workshop.py
+        run: |
+          blender --background --python sanayi/blender_workshop.py
+          test -s sanayi/assets/models/workshop.glb
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
