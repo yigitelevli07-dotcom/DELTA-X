@@ -1,7 +1,10 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-
-const loader = new GLTFLoader();
+let loaderPromise;
+async function getLoader() {
+  if (!loaderPromise) loaderPromise = import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')
+    .then(({ GLTFLoader }) => new GLTFLoader());
+  return loaderPromise;
+}
 
 /**
  * Loads a Blender-exported GLB and normalizes it around its ground-level center.
@@ -9,6 +12,7 @@ const loader = new GLTFLoader();
  */
 export async function loadBlenderModel(url, { fitSize = 1, position = [0, 0, 0], rotation = [0, 0, 0] } = {}) {
   try {
+    const loader = await getLoader();
     const gltf = await loader.loadAsync(url);
     const model = gltf.scene;
     model.updateMatrixWorld(true);
