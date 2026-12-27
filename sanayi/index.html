@@ -74,7 +74,7 @@
 #tutorialGuide .tutorialActions{display:flex;justify-content:flex-end;margin-top:10px}
 #tutorialGuide button{border:1px solid #ffffff30;border-radius:8px;padding:7px 10px;background:#33434a;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
 #tutorialGuide.done{border-color:#79ce98;background:linear-gradient(145deg,#183328f2,#0d1519f2)}
-#tutorialReopen{position:fixed;z-index:31;top:34px;left:10px;display:none;border:1px solid #ffbd6880;border-radius:9px;padding:8px 10px;background:#17252d;color:#fff;font-size:11px;font-weight:900}@media(pointer:coarse){#tutorialReopen{top:calc(92px + env(safe-area-inset-top));left:8px;padding:7px 9px;font-size:10px}#tutorialGuide{top:calc(92px + env(safe-area-inset-top));left:8px;right:auto;transform:none;width:min(290px,calc(100vw - 16px));max-height:38vh;overflow-y:auto;padding:9px 10px;border-radius:10px}#tutorialGuide .tutorialTop{gap:7px;margin-bottom:4px}#tutorialGuide .tutorialKicker{font-size:9px;letter-spacing:.9px}#tutorialGuide .tutorialCount{font-size:10px}#tutorialGuide h3{font-size:13px;margin:3px 0 4px}#tutorialGuide p{font-size:10px;line-height:1.3}#tutorialGuide .tutorialActions{margin-top:7px}#tutorialGuide button{padding:6px 8px;font-size:10px}}
+#tutorialReopen{position:fixed;z-index:31;top:34px;left:10px;display:none;border:1px solid #ffbd6880;border-radius:9px;padding:8px 10px;background:#17252d;color:#fff;font-size:11px;font-weight:900}@media(pointer:coarse){#tutorialReopen{top:calc(76px + env(safe-area-inset-top));left:8px;padding:6px 8px;font-size:9px}#tutorialGuide{top:calc(76px + env(safe-area-inset-top));left:8px;right:auto;transform:none;width:min(270px,calc(100vw - 16px));max-height:34vh;overflow-y:auto;padding:8px 9px;border-radius:10px}#tutorialGuide .tutorialTop{gap:7px;margin-bottom:4px}#tutorialGuide .tutorialKicker{font-size:9px;letter-spacing:.9px}#tutorialGuide .tutorialCount{font-size:10px}#tutorialGuide h3{font-size:13px;margin:3px 0 4px}#tutorialGuide p{font-size:10px;line-height:1.3}#tutorialGuide .tutorialActions{margin-top:7px}#tutorialGuide button{padding:6px 8px;font-size:10px}}
 </style>
 <script>(()=>{const v="20261228-0230";const u=new URL(location.href);if(u.searchParams.get("build")!==v){u.searchParams.set("build",v);location.replace(u.pathname+u.search+u.hash)}})()</script>
 </head>
@@ -87,15 +87,19 @@
 <div id="tabletHome" class="tabletHome">
  <button class="tabletApp" data-tablet-page="parts"><span class="appLogo">🔩</span><strong>YEDEK PARÇA</strong><small>Parça satın al</small></button>
  <button class="tabletApp" data-tablet-page="dealers"><span class="appLogo">🚘</span><strong>MARKA BAYİLİKLERİ</strong><small>Yeni markaların servisini aç</small></button>
+ <button class="tabletApp" data-tablet-page="machines"><span class="appLogo">⚙️</span><strong>MAKİNE & EKİPMAN</strong><small>Yeni makineler satın al</small></button>
  <button class="tabletApp" data-tablet-page="inventory"><span class="appLogo">📦</span><strong>DEPO</strong><small>Satın aldığın parçalar</small></button>
  <button class="tabletApp" data-tablet-page="orders"><span class="appLogo">🧾</span><strong>İŞ EMİRLERİ</strong><small>Aktif müşteri işini gör</small></button>
  <button class="tabletApp" data-tablet-page="wallet"><span class="appLogo">💳</span><strong>HESAP</strong><small>Bakiye ve işletme bilgisi</small></button>
+ <button class="tabletApp" data-tablet-page="expansion"><span class="appLogo">🏗️</span><strong>DÜKKÂNI BÜYÜT</strong><small>Yeni çalışma alanları aç</small></button>
  <button class="tabletApp" data-tablet-page="guide"><span class="appLogo">🛠️</span><strong>USTA REHBERİ</strong><small>Tablet nasıl kullanılır?</small></button>
 </div>
 <div id="tabletPage" style="display:none">
  <div class="tabletPageHead"><button id="tabletBack" class="tabletBack">← ANA MENÜ</button><strong id="tabletPageTitle">YEDEK PARÇA</strong></div>
  <section id="page-parts" class="tabletPageContent" style="display:none"><div class="tabletSectionTitle">YEDEK PARÇA MAĞAZASI</div><div id="tabletProducts" class="tabletProducts"></div></section>
  <section id="page-dealers" class="tabletPageContent" style="display:none"><div class="dealerSection"><div class="dealerHeader"><strong>🚘 MARKA BAYİLİKLERİ</strong><small>Seviyene ulaştıkça bayilik satın al, o markanın müşterilerini kabul et.</small></div><div id="dealerProducts" class="dealerProducts"></div></div></section>
+ <section id="page-machines" class="tabletPageContent" style="display:none"><div class="dealerSection"><div class="dealerHeader"><strong>⚙️ MAKİNE VE EKİPMAN MAĞAZASI</strong><small>Her tamir için gerekli ekipmanları satın al. Bazı makineler için daha büyük bir dükkân gerekir.</small></div><div id="machineProducts" class="dealerProducts"></div></div><div class="tabletInfoCard"><strong>MEVCUT EKİPMANLAR</strong><p id="machineOwnedSummary">El aletleri ve zemin krikosu</p></div></section>
+ <section id="page-expansion" class="tabletPageContent" style="display:none"><div class="dealerSection"><div class="dealerHeader"><strong>🏗️ DÜKKÂN GELİŞTİRME</strong><small>Yeni bölümler açarak daha büyük makineleri kurabileceğin çalışma alanları oluştur.</small></div><div id="expansionProducts" class="dealerProducts"></div></div></section>
  <section id="page-inventory" class="tabletPageContent" style="display:none"><div class="tabletInventory"><strong>DEPO / SATIN ALINAN PARÇALAR</strong><div id="tabletStock">Henüz satın alınmış parça yok.</div></div></section>
  <section id="page-orders" class="tabletPageContent" style="display:none"><div class="tabletInfoCard"><strong>AKTİF İŞ EMRİ</strong><p id="tabletOrderInfo">Şu anda aktif müşteri işi bulunmuyor.</p></div></section>
  <section id="page-wallet" class="tabletPageContent" style="display:none"><div class="tabletInfoCard"><strong>İŞLETME HESABI</strong><div class="tabletWalletValue" id="tabletWalletValue">₺ 2.500</div><p>Parça ve bayilik alışverişleri bu bakiyeden düşülür. Tamamlanan müşteri işleri bakiyene ödeme ekler.</p></div></section>
@@ -394,6 +398,70 @@ function purchaseDealer(brand){
  setMoney(currentMoney()-dealer.price);ownedDealers[brand]=true;saveDealers();renderTablet();
  notify('TEBRİKLER! '+dealer.name+' satın alındı. Artık '+brand+' müşterilerini kabul edebilirsin.');
 }
+const MACHINE_SAVE_KEY='sanayi_simulator_machines_v1';
+const EXPANSION_SAVE_KEY='sanayi_simulator_expansion_v1';
+const machineCatalog=[
+ {id:'oil_station',name:'Yağ Değişim Ünitesi',icon:'🛢️',price:4500,level:2,tier:1,desc:'Motor yağı ve filtre değişimi için profesyonel yağ toplama ünitesi.'},
+ {id:'two_post_lift',name:'Çift Direkli Lift',icon:'🏗️',price:12000,level:3,tier:2,desc:'Aracı güvenle kaldırır. Süspansiyon ve alt takım işlemleri için gereklidir.'},
+ {id:'diagnostic',name:'Arıza Tespit Cihazı',icon:'💻',price:14000,level:4,tier:2,desc:'Elektronik arıza tespiti ve ateşleme sistemi işlemleri için gereklidir.'},
+ {id:'tire_changer',name:'Lastik Sökme-Takma Makinesi',icon:'🛞',price:18000,level:5,tier:2,desc:'Lastikleri janttan söküp yenisini takmanı sağlar.'},
+ {id:'wheel_balancer',name:'Bilgisayarlı Balans Makinesi',icon:'⚖️',price:16000,level:6,tier:3,desc:'Lastik değişiminden sonra tekerlek balansı yapmak için gereklidir.'}
+];
+const expansionCatalog=[
+ {tier:2,name:'İkinci Çalışma Alanı',level:3,price:12000,desc:'Dükkâna ikinci servis alanı ekler ve büyük makinelerin kurulumunu açar.'},
+ {tier:3,name:'Gelişmiş Servis Bölümü',level:6,price:30000,desc:'Gelişmiş ekipmanlar için ek alan ve profesyonel servis kapasitesi sağlar.'}
+];
+let ownedMachines={floor_jack:true,basic_tools:true};
+try{ownedMachines={...ownedMachines,...(JSON.parse(localStorage.getItem(MACHINE_SAVE_KEY)||'{}')||{})}}catch(e){}
+let shopTier=1;
+try{shopTier=Math.max(1,Math.min(3,Number(localStorage.getItem(EXPANSION_SAVE_KEY))||1))}catch(e){}
+function saveMachines(){try{localStorage.setItem(MACHINE_SAVE_KEY,JSON.stringify(ownedMachines))}catch(e){}}
+function saveExpansion(){try{localStorage.setItem(EXPANSION_SAVE_KEY,String(shopTier))}catch(e){}}
+function hasMachine(id){return ownedMachines[id]===true}
+function requiredMachineForPart(part){
+ const needs={
+  'Motor yağı ve yağ filtresi':['oil_station'],
+  'Amortisör ve süspansiyon':['two_post_lift'],
+  'Ateşleme sistemi':['diagnostic'],
+  'Lastik seti':['tire_changer','wheel_balancer']
+ };
+ return (needs[part]||[]).find(id=>!hasMachine(id))||null;
+}
+function renderMachines(){
+ const host=document.getElementById('machineProducts');if(!host)return;
+ host.innerHTML=machineCatalog.map(m=>{
+  const owned=hasMachine(m.id),levelLocked=playerProgress.level<m.level,tierLocked=shopTier<m.tier,poor=currentMoney()<m.price;
+  const status=owned?'MAKİNE AKTİF':tierLocked?'DÜKKÂNI '+m.tier+'. KADEMEYE YÜKSELT':levelLocked?'GEREKLİ SEVİYE: '+m.level:poor?'PARA YETERSİZ':'SATIN ALINABİLİR';
+  const action=owned?'KURULU':tierLocked?'DÜKKÂN KÜÇÜK':levelLocked?'SEVİYE KİLİTLİ':poor?'PARA YETERSİZ':'MAKİNEYİ AL';
+  return '<div class="dealerCard '+(owned?'owned':'')+'"><strong>'+m.icon+' '+m.name+'</strong><small>'+m.desc+'</small><small>'+status+'</small><div class="dealerPrice">₺ '+m.price.toLocaleString('tr-TR')+'</div><small>Açılma: Seviye '+m.level+' • Dükkân '+m.tier+'. kademe</small><button data-buy-machine="'+m.id+'" '+(owned||tierLocked||levelLocked||poor?'disabled':'')+'>'+action+'</button></div>';
+ }).join('');
+ document.getElementById('machineOwnedSummary').textContent=['El aletleri','Zemin krikosu',...machineCatalog.filter(m=>hasMachine(m.id)).map(m=>m.name)].join(' • ');
+ host.querySelectorAll('[data-buy-machine]').forEach(b=>b.addEventListener('click',()=>purchaseMachine(b.dataset.buyMachine)));
+}
+function purchaseMachine(id){
+ const m=machineCatalog.find(x=>x.id===id);if(!m||hasMachine(id))return;
+ if(shopTier<m.tier){notify('Önce dükkânını '+m.tier+'. kademeye yükseltmelisin.');return}
+ if(playerProgress.level<m.level){notify('Bu makine için seviye '+m.level+' olmalısın.');return}
+ if(currentMoney()<m.price){notify('Bu makineyi almak için yeterli paran yok.');return}
+ setMoney(currentMoney()-m.price);ownedMachines[id]=true;saveMachines();renderTablet();
+ notify(m.name+' satın alındı! Artık gerekli işlemlerde kullanabilirsin.');
+}
+function renderExpansions(){
+ const host=document.getElementById('expansionProducts');if(!host)return;
+ host.innerHTML=expansionCatalog.map(e=>{
+  const owned=shopTier>=e.tier,levelLocked=playerProgress.level<e.level,poor=currentMoney()<e.price;
+  const status=owned?'DÜKKÂN AÇIK':levelLocked?'GEREKLİ SEVİYE: '+e.level:poor?'PARA YETERSİZ':'SATIN ALINABİLİR';
+  return '<div class="dealerCard '+(owned?'owned':'')+'"><strong>🏗️ '+e.name+'</strong><small>'+e.desc+'</small><small>'+status+'</small><div class="dealerPrice">₺ '+e.price.toLocaleString('tr-TR')+'</div><small>Açılma seviyesi: '+e.level+'</small><button data-buy-expansion="'+e.tier+'" '+(owned||levelLocked||poor?'disabled':'')+'>'+(owned?'SATIN ALINDI':levelLocked?'SEVİYE KİLİTLİ':poor?'PARA YETERSİZ':'DÜKKÂNI BÜYÜT')+'</button></div>';
+ }).join('');
+ host.querySelectorAll('[data-buy-expansion]').forEach(b=>b.addEventListener('click',()=>purchaseExpansion(Number(b.dataset.buyExpansion))));
+}
+function purchaseExpansion(tier){
+ const e=expansionCatalog.find(x=>x.tier===tier);if(!e||shopTier>=tier)return;
+ if(playerProgress.level<e.level){notify('Dükkânı büyütmek için seviye '+e.level+' olmalısın.');return}
+ if(currentMoney()<e.price){notify('Dükkânı büyütmek için yeterli paran yok.');return}
+ setMoney(currentMoney()-e.price);shopTier=tier;saveExpansion();renderTablet();
+ notify('DÜKKÂN BÜYÜDÜ! '+e.name+' açıldı. Yeni makineleri kurabilirsin.');
+}
 const XP_SAVE_KEY='sanayi_simulator_progress_v1';
 let playerProgress={level:1,xp:0,totalXp:0};
 try{const saved=JSON.parse(localStorage.getItem(XP_SAVE_KEY)||'null');if(saved&&Number.isFinite(saved.level)&&Number.isFinite(saved.xp)&&Number.isFinite(saved.totalXp))playerProgress={level:Math.max(1,Math.floor(saved.level)),xp:Math.max(0,Math.floor(saved.xp)),totalXp:Math.max(0,Math.floor(saved.totalXp))}}catch(e){}
@@ -430,9 +498,10 @@ function renderTablet(){
  order.textContent=activeCustomer?'Aktif müşteri: '+activeCustomer.name+' • Araç: '+activeCustomer.car+' • İstenen işlem: '+activeCustomer.part:'Şu anda aktif müşteri işi bulunmuyor.';
  products.querySelectorAll('[data-buy-part]').forEach(button=>button.addEventListener('click',()=>purchasePart(button.dataset.buyPart)));
  renderDealers();
+ renderMachines();renderExpansions();
 }
 function showTabletPage(page){
- const titles={parts:'YEDEK PARÇA MAĞAZASI',dealers:'MARKA BAYİLİKLERİ',inventory:'DEPO',orders:'İŞ EMİRLERİ',wallet:'İŞLETME HESABI',guide:'USTA REHBERİ'};
+ const titles={parts:'YEDEK PARÇA MAĞAZASI',dealers:'MARKA BAYİLİKLERİ',machines:'MAKİNE VE EKİPMAN',expansion:'DÜKKÂN GELİŞTİRME',inventory:'DEPO',orders:'İŞ EMİRLERİ',wallet:'İŞLETME HESABI',guide:'USTA REHBERİ'};
  document.getElementById('tabletHome').style.display='none';
  document.getElementById('tabletPage').style.display='block';
  document.getElementById('tabletPageTitle').textContent=titles[page]||'USTA TABLETİ';
@@ -542,11 +611,11 @@ vw_coil:[{task:'Volkswagen motor kapağını aç ve bobin soketini ayır.',corre
 toyota_filter:[{task:'Toyota motorunun yağını karterden boşalt.',correct:'Motor yağını boşalt',wrong:['Akü kutup başını sök','Lastiği sök']},{task:'Eski yağ filtresini çıkar ve filtre yuvasını temizle.',correct:'Eski yağ filtresini çıkar',wrong:['Fren kaliperini sök','Ateşleme bobinini çıkar']},{task:'Toyota OEM yağ filtresini tak ve uygun yağı doldur.',correct:'OEM filtreyi takıp yağı doldur',wrong:['Filtreyi takmadan motoru çalıştır','Fren hidroliği ekle']}],
 ford_battery:[{task:'Ford aracında önce eksi kutup başını ayır.',correct:'Önce eksi kutbu ayır',wrong:['Önce artı kutbu ayır','Motor yağını boşalt']},{task:'Akü sabitlemesini söküp eski aküyü çıkar.',correct:'Eski aküyü çıkar',wrong:['Lastikleri sök','Fren balatasını çıkar']},{task:'Ford uyumlu AGM aküyü tak ve kutupları doğru sırayla bağla.',correct:'AGM aküyü takıp artı sonra eksi bağla',wrong:['Önce eksi sonra artı bağla','Ateşleme bobini tak']}],
 mercedes_susp:[{task:'Mercedes aracını kaldır ve ön tekerlekleri sök.',correct:'Aracı kaldırıp tekerlekleri sök',wrong:['Aküyü çıkar','Yağı boşalt']},{task:'Ön salıncak bağlantılarını ve burçları ayır.',correct:'Salıncak bağlantılarını ayır',wrong:['Bujileri çıkar','Yağ filtresini sök']},{task:'Yeni Mercedes uyumlu salıncak ve burç setini tak.',correct:'OEM ön takım setini tak',wrong:['Eski burçları tekrar kullan','Lastik basıncını düşür']}]};
-function openWork(){if(!jobAccepted||!activeCustomer)return;if(tutorialActive)setTutorialStep(3);const box=document.getElementById('repairChallenge');document.getElementById('workTitle').textContent=activeCustomer.part+' işlemi';document.getElementById('workDesc').textContent='Müşteri şikâyeti: '+activeCustomer.issue;if(!diagnosed){document.getElementById('workStep').textContent='Henüz kontrol yapılmadı. Tamire başla tuşu da kontrolü başlatabilir.';document.getElementById('inspectBtn').disabled=false}else if(repairStarted){document.getElementById('inspectBtn').disabled=true;document.getElementById('repairBtn').textContent='İŞLEM DEVAM EDİYOR'}else{const needed=requiredPartId[activeCustomer.part];const hasPart=!!needed&&partInventory[needed]>0;document.getElementById('workStep').textContent=hasPart?'Gerekli parça hazır. Tamire başlayabilirsin.':'Gerekli parçayı tabletten satın al.';document.getElementById('inspectBtn').disabled=true}document.getElementById('repairBtn').disabled=false;if(!repairStarted){document.getElementById('repairBtn').textContent='TAMİRE BAŞLA'}workPanel.style.display='grid'}
+function openWork(){if(!jobAccepted||!activeCustomer)return;if(tutorialActive)setTutorialStep(3);const box=document.getElementById('repairChallenge');document.getElementById('workTitle').textContent=activeCustomer.part+' işlemi';document.getElementById('workDesc').textContent='Müşteri şikâyeti: '+activeCustomer.issue;if(!diagnosed){document.getElementById('workStep').textContent='Henüz kontrol yapılmadı. Tamire başla tuşu da kontrolü başlatabilir.';document.getElementById('inspectBtn').disabled=false}else if(repairStarted){document.getElementById('inspectBtn').disabled=true;document.getElementById('repairBtn').textContent='İŞLEM DEVAM EDİYOR'}else{const needed=requiredPartId[activeCustomer.part];const hasPart=!!needed&&partInventory[needed]>0;document.getElementById('workStep').textContent=hasPart?'Gerekli parça hazır. Tamire başlayabilirsin.':'Gerekli parçayı tabletten satın al.';document.getElementById('inspectBtn').disabled=true}document.getElementById('repairBtn').disabled=false;if(!repairStarted){document.getElementById('repairBtn').textContent='TAMİRE BAŞLA'}const missingMachine=requiredMachineForPart(activeCustomer.part);if(missingMachine){const machine=machineCatalog.find(m=>m.id===missingMachine);document.getElementById('workStep').textContent='BU İŞLEM İÇİN MAKİNE GEREKLİ: '+machine.name+'. Tabletten MAKİNE & EKİPMAN bölümünü aç.';document.getElementById('inspectBtn').disabled=true;document.getElementById('repairBtn').disabled=true;}workPanel.style.display='grid'}
 function renderRepairStage(){const plan=repairPlans[requiredPartId[activeCustomer.part]][repairStage],box=document.getElementById('repairChallenge');document.getElementById('workStep').textContent='AŞAMA '+(repairStage+1)+'/3: '+plan.task;const choices=[plan.correct,...plan.wrong].sort(()=>Math.random()-.5);box.innerHTML=choices.map(choice=>'<button class="repairOption" data-repair-choice="'+choice+'">'+choice+'</button>').join('');box.style.display='grid';box.querySelectorAll('[data-repair-choice]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.repairChoice!==plan.correct){const fine=Math.min(75,currentMoney());setMoney(currentMoney()-fine);notify('Yanlış işlem! ₺ '+fine+' ceza. Bu aşamayı tekrar dene.');return}repairStage++;if(repairStage<3){renderRepairStage();return}finishRepair()}))}
 function finishRepair(){if(tutorialActive)finishTutorial(false);const needed=requiredPartId[activeCustomer.part];partInventory[needed]--;renderTablet();workPanel.style.display='none';document.getElementById('repairChallenge').style.display='none';const earned=activeCustomer.pay;setMoney(currentMoney()+earned);const xpEarned=awardRepairXP();jobMini.innerHTML='<strong>İŞ TAMAMLANDI</strong><br>'+activeCustomer.repair+'<br><span style="color:#ffbd68">Kazanç: ₺ '+earned.toLocaleString('tr-TR')+'</span><br><span style="color:#9de0ad">+'+xpEarned+' XP</span><br>Müşteri yürüyerek sürücü kapısına gidiyor.';jobMini.style.display='block';notify('3 aşamalı tamir başarıyla tamamlandı!');jobAccepted=false;customerArrival=false;customerCarEntering=false;customerIndex++;createCustomerPerson();customerGroup.position.set(-22.6,0,-21.9);customerGroup.visible=true;customerGroup.scale.setScalar(1);customerReturning=true;customerBoarding=false;customerBoardTimer=0;customerLeavePhase=0}
-document.getElementById('inspectBtn').onclick=()=>{if(tutorialActive)setTutorialStep(4);diagnosed=true;const partId=requiredPartId[activeCustomer.part];const hasPart=!!partId&&partInventory[partId]>0;document.getElementById('workStep').textContent='KONTROL SONUCU: '+activeCustomer.part+' gerekiyor. '+(hasPart?'Gerekli parça depoda hazır.':'Tableti açıp online mağazadan bu parçayı satın al.');document.getElementById('inspectBtn').disabled=true;document.getElementById('repairBtn').disabled=!hasPart;if(!hasPart)notify('Gerekli parçayı almak için TABLET butonunu kullan.');};
-document.getElementById('repairBtn').onclick=()=>{if(!activeCustomer||!jobAccepted)return;if(!diagnosed){diagnosed=true;document.getElementById('inspectBtn').disabled=true;const firstNeeded=requiredPartId[activeCustomer.part];const firstHasPart=!!firstNeeded&&partInventory[firstNeeded]>0;document.getElementById('workStep').textContent='KONTROL SONUCU: '+activeCustomer.part+' gerekiyor. '+(firstHasPart?'Gerekli parça depoda hazır.':'Gerekli parçayı tabletten satın al.');if(!firstHasPart){notify('Önce gerekli parçayı satın al. Tablet açılıyor.');openTablet();return}}const needed=requiredPartId[activeCustomer.part];if(!needed||partInventory[needed]<1){document.getElementById('workStep').textContent='Tamir için gerekli parça eksik. Tabletten satın al.';notify('Gerekli parçayı satın almak için tablet açıldı.');openTablet();return}if(!repairStarted){if(tutorialActive)setTutorialStep(6);repairStarted=true;repairStage=0;document.getElementById('inspectBtn').disabled=true;document.getElementById('repairBtn').disabled=true;document.getElementById('repairBtn').textContent='İŞLEM DEVAM EDİYOR';renderRepairStage()}};
+document.getElementById('inspectBtn').onclick=()=>{if(activeCustomer&&requiredMachineForPart(activeCustomer.part)){const m=machineCatalog.find(x=>x.id===requiredMachineForPart(activeCustomer.part));notify('Bu işlem için önce '+m.name+' satın almalısın.');openTablet('machines');return}if(tutorialActive)setTutorialStep(4);diagnosed=true;const partId=requiredPartId[activeCustomer.part];const hasPart=!!partId&&partInventory[partId]>0;document.getElementById('workStep').textContent='KONTROL SONUCU: '+activeCustomer.part+' gerekiyor. '+(hasPart?'Gerekli parça depoda hazır.':'Tableti açıp online mağazadan bu parçayı satın al.');document.getElementById('inspectBtn').disabled=true;document.getElementById('repairBtn').disabled=!hasPart;if(!hasPart)notify('Gerekli parçayı almak için TABLET butonunu kullan.');};
+document.getElementById('repairBtn').onclick=()=>{if(!activeCustomer||!jobAccepted)return;if(requiredMachineForPart(activeCustomer.part)){const m=machineCatalog.find(x=>x.id===requiredMachineForPart(activeCustomer.part));notify('Tamire başlayamazsın. Gerekli makine: '+m.name+'.');openTablet('machines');return}if(!diagnosed){diagnosed=true;document.getElementById('inspectBtn').disabled=true;const firstNeeded=requiredPartId[activeCustomer.part];const firstHasPart=!!firstNeeded&&partInventory[firstNeeded]>0;document.getElementById('workStep').textContent='KONTROL SONUCU: '+activeCustomer.part+' gerekiyor. '+(firstHasPart?'Gerekli parça depoda hazır.':'Gerekli parçayı tabletten satın al.');if(!firstHasPart){notify('Önce gerekli parçayı satın al. Tablet açılıyor.');openTablet();return}}const needed=requiredPartId[activeCustomer.part];if(!needed||partInventory[needed]<1){document.getElementById('workStep').textContent='Tamir için gerekli parça eksik. Tabletten satın al.';notify('Gerekli parçayı satın almak için tablet açıldı.');openTablet();return}if(!repairStarted){if(tutorialActive)setTutorialStep(6);repairStarted=true;repairStage=0;document.getElementById('inspectBtn').disabled=true;document.getElementById('repairBtn').disabled=true;document.getElementById('repairBtn').textContent='İŞLEM DEVAM EDİYOR';renderRepairStage()}};
 document.getElementById('closeWork').onclick=()=>workPanel.style.display='none';
 // Başlatma işlemi tek bir senkron tıklama akışında yönetilir; mobil tam ekran isteği oyunu bekletmez.
 
