@@ -101,10 +101,30 @@ box(-25,7.65,-15,10,.7,.4,wall);
 box(-25,8.15,-24,23,.5,18,roof);
 const garageDoorGroup=new THREE.Group();
 for(let yy=.45;yy<=5.65;yy+=.62){const slat=new THREE.Mesh(new THREE.BoxGeometry(9.2,.52,.16),mat(0x596166,.72,.35));slat.position.set(0,yy,0);garageDoorGroup.add(slat);const line=new THREE.Mesh(new THREE.BoxGeometry(9.2,.035,.18),orange);line.position.set(0,yy-.25,.015);garageDoorGroup.add(line);}
-garageDoorGroup.position.set(-25,0,-14.72);scene.add(garageDoorGroup);
+garageDoorGroup.position.set(-25,6.5,-14.72);scene.add(garageDoorGroup);
 // Servis içi aydınlatma ve çalışma tezgâhı.
 for(const x of [-31,-19]){const lamp=new THREE.PointLight(0xffd39a,1.4,13);lamp.position.set(x,6,-23);scene.add(lamp)}
 box(-31,1,-31,3,.9,.8,dark);box(-31,1.5,-31,3,.12,.85,orange);
+// Görünür sanayi ekipmanları: takım dolapları, panolar, lastikler ve lift.
+for(const x of [-34,-16]){
+ box(x,1.25,-21,.75,2.5,.75,mat(0x26343a));box(x,2.55,-21,.82,.12,.82,orange);
+ for(let y=.55;y<2.25;y+=.48){box(x,y,-20.59,.55,.055,.035,mat(0x8c9698),false);box(x,y+.16,-20.57,.1,.12,.04,dark,false)}
+ box(x,3.15,-27,1.5,1.1,.18,mat(0x344148));for(let y=2.8;y<3.55;y+=.22)for(let xx=x-.5;xx<=x+.5;xx+=.25)box(xx,y,-26.88,.12,.12,.08,mat(0xe2a34a),false);
+}
+// Duvar boyunca raflar ve yedek parça kutuları.
+for(const z of [-29,-25,-21]){box(-34.7,1.6,z,1.1,.12,2.1,dark);box(-34.7,2.6,z,1.1,.12,2.1,dark);for(const y of [1.95,2.95])for(let k=-1;k<=1;k++)box(-34.7,y,z+k*.55,.65,.55,.42,mat(k===0?0x9b5934:0x65747a));}
+// Lastik istifi.
+for(let i=0;i<3;i++){const tire=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,10,20),mat(0x17191b,.98));tire.rotation.x=Math.PI/2;tire.position.set(-32.1,.52+i*.38,-29);scene.add(tire)}
+// Hidrolik lift kolonları ve kolları.
+for(const x of [-32.8,-17.2]){box(x,2.7,-25,.32,5.4,.38,orange);box(x,5.45,-25,.55,.22,.55,dark);box(x< -25?x+.8:x-.8,.55,-25,1.65,.16,.22,mat(0x3b4549));}
+// Motor sehpası, kriko ve alet tezgâhı.
+box(-19,1,-31,2.7,.9,.8,mat(0x344148));box(-19,1.5,-31,2.8,.12,.9,orange);
+for(let x=-19.9;x<=-18.1;x+=.45){const tool=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.65,8),mat(0xc3c9c7,.35,.8));tool.position.set(x,1.92,-30.9);tool.rotation.z=.18;scene.add(tool)}
+const engine=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.05,.9),mat(0x697276,.65,.65));engine.position.set(-19,2.05,-27.8);engine.castShadow=true;scene.add(engine);
+const engineTop=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.2,12),mat(0x252c30,.5,.6));engineTop.position.set(-19,2.65,-27.8);scene.add(engineTop);
+// Tavan aydınlatmaları.
+for(const x of [-31,-25,-19]){box(x,7.45,-23,2.8,.12,.55,mat(0xffe2a6,.35),false);const light=new THREE.PointLight(0xffd9a1,1.1,12);light.position.set(x,6.8,-23);scene.add(light)}
+
 // ANA OTO MEKANİK DÜKKÂNI: belirgin cephe, tabela, servis kapısı ve ekipmanlar.
 const shopSignCanvas=document.createElement('canvas');shopSignCanvas.width=1024;shopSignCanvas.height=256;const signCtx=shopSignCanvas.getContext('2d');signCtx.fillStyle='#182329';signCtx.fillRect(0,0,1024,256);signCtx.fillStyle='#f2a343';signCtx.fillRect(0,0,1024,18);signCtx.fillRect(0,238,1024,18);signCtx.fillStyle='#fff1d8';signCtx.font='bold 104px Arial';signCtx.textAlign='center';signCtx.fillText('USTA OTO MEKANİK',512,142);signCtx.fillStyle='#ffb347';signCtx.font='bold 34px Arial';signCtx.fillText('ÖZEL SERVİS  •  BAKIM  •  ONARIM',512,202);const signTex=new THREE.CanvasTexture(shopSignCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
 box(-25,7.05,-14.48,15.5,2.35,.34,dark,false);const sign=new THREE.Mesh(new THREE.PlaneGeometry(15.1,2.05),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(-25,7.05,-14.27);scene.add(sign);
