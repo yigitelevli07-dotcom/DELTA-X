@@ -64,7 +64,7 @@
 <div id="businessHud"><div class="pill">DÜKKÂN: <b>USTA OTO SERVİS</b></div><div class="jobMini" id="jobMini"></div></div><div id="toast"></div>
 <div id="customerPanel"><div class="panel"><div class="brand">MÜŞTERİ KABUL</div><h2 id="customerTitle">Yeni müşteri</h2><p id="customerSpeech"></p><p class="help" id="customerRequest"></p><div class="choice"><button id="acceptJob">İŞİ KABUL ET</button><button class="secondary" id="declineJob">ŞİMDİ DEĞİL</button></div></div></div>
 <div id="tabletPanel"><div class="tabletShell"><div class="tabletTop"><div><span class="tabletBrand">USTA TABLETİ</span><small>YEDEK PARÇA • ONLINE MAĞAZA</small></div><button id="closeTablet" class="tabletClose">KAPAT ✕</button></div><div class="tabletBalance">HESAP BAKİYESİ <strong id="tabletBalance">₺ 2.500</strong></div><div class="tabletNotice">Siparişler oyun içinde anında dükkân stoğuna teslim edilir.</div><div id="tabletProducts" class="tabletProducts"></div><div class="tabletInventory"><strong>DEPO / SATIN ALINAN PARÇALAR</strong><div id="tabletStock">Henüz satın alınmış parça yok.</div></div></div></div><div id="workPanel"><div class="panel"><div class="brand">USTA PANELİ</div><h2 id="workTitle">Araç kontrolü</h2><p id="workDesc"></p><div class="step" id="workStep">Önce müşterinin şikâyetini kontrol et.</div><div class="choice"><button id="inspectBtn">ARIZAYI KONTROL ET</button><button id="repairBtn" disabled>TAMİR ET</button><button class="secondary" id="openTabletFromWork">TABLETTEN PARÇA AL</button><button class="secondary" id="closeWork">KAPAT</button></div></div></div>
-<div id="rotateNotice"><div class="rotateCard"><div class="rotateIcon">↻</div><h2>TELEFONU YATAY ÇEVİR</h2><p>SANAYİ SİMULATOR en iyi yatay ekran modunda oynanır.</p></div></div><div class="overlay" id="intro"><div class="panel"><div class="brand">YENİ BİR HAYAT, ESKİ BİR TAMİRHANE</div><h1>SANAYİ<br>SİMULATOR</h1><p>Küçük şehrin sanayi sitesinde kendi hikâyeni başlat. Eski dükkânını keşfet, araçlara yaklaş ve ilk işini almaya hazırlan.</p><button id="start">OYUNA BAŞLA</button><p class="help">Bilgisayar: WASD + fare · E etkileşim · C kamera. Mobil: sol tuşlarla yürü, boş ekranda parmağını kaydırarak bakışını değiştir.</p></div></div>
+<div id="rotateNotice"><div class="rotateCard"><div class="rotateIcon">↻</div><h2>TELEFONU YATAY ÇEVİR</h2><p>SANAYİ SİMULATOR en iyi yatay ekran modunda oynanır.</p></div></div><div class="overlay" id="intro"><div class="panel"><div class="brand">YENİ BİR HAYAT, ESKİ BİR TAMİRHANE</div><h1>SANAYİ<br>SİMULATOR</h1><p>Küçük şehrin sanayi sitesinde kendi hikâyeni başlat. Eski dükkânını keşfet, araçlara yaklaş ve ilk işini almaya hazırlan.</p><button id="start" type="button" onclick="window.startSanayiGame && window.startSanayiGame()">OYUNA BAŞLA</button><p class="help">Bilgisayar: WASD + fare · E etkileşim · C kamera. Mobil: sol tuşlarla yürü, boş ekranda parmağını kaydırarak bakışını değiştir.</p></div></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
@@ -243,10 +243,11 @@ function startGame(){
   console.error('SANAYİ SIMULATOR başlatma hatası:',error);
  }
 }
+// Başlatma fonksiyonu hem HTML onclick üzerinden hem de JS olaylarıyla erişilebilir.
 window.startSanayiGame=startGame;
-// Dokunmatik cihazlarda pointerdown, masaüstünde click; çift tetikleme gameStarted ile engellenir.
-startButton.addEventListener('pointerdown',event=>{event.preventDefault();startGame();},{passive:false});
-startButton.addEventListener('click',startGame);
+startButton.onclick=startGame;
+startButton.addEventListener('pointerup',()=>{if(!gameStarted)startGame()});
+startButton.addEventListener('click',()=>{if(!gameStarted)startGame()});
 window.addEventListener('error',event=>{
  if(gameStarted&&event.error){
   console.error('Oyun çalışma hatası:',event.error);
