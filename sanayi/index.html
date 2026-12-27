@@ -398,7 +398,8 @@ function renderTablet(){
  document.getElementById('tabletBalance').textContent='₺ '+currentMoney().toLocaleString('tr-TR');
  const stock=partsCatalog.filter(p=>partInventory[p.id]>0).map(p=>p.name+' × '+partInventory[p.id]);
  document.getElementById('tabletStock').textContent=stock.length?stock.join('  •  '):'Henüz satın alınmış parça yok.';
- products.querySelectorAll('[data-buy-part]').forEach(button=>button.addEventListener('click',()=>purchasePart(button.dataset.buyPart)));\n renderDealers();
+ products.querySelectorAll('[data-buy-part]').forEach(button=>button.addEventListener('click',()=>purchasePart(button.dataset.buyPart)));
+ renderDealers();
 }
 function openTablet(){renderTablet();document.getElementById('tabletPanel').style.display='grid'}
 function closeTablet(){document.getElementById('tabletPanel').style.display='none'}
