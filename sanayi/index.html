@@ -108,7 +108,7 @@ for(let yy=.45;yy<=5.65;yy+=.62){const slat=new THREE.Mesh(new THREE.BoxGeometry
 garageDoorGroup.position.set(-25,6.5,-14.72);scene.add(garageDoorGroup);
 // Servis içi aydınlatma ve çalışma tezgâhı.
 for(const x of [-31,-19]){const lamp=new THREE.PointLight(0xffd39a,1.4,13);lamp.position.set(x,6,-23);scene.add(lamp)}
-addSolidWall(-31,-31,3.1,1.05);box(-31,1,-31,3,.9,.8,dark);box(-31,1.5,-31,3,.12,.85,orange);
+addSolidWall(-31,-31,3.1,1.05);box(-31,.585,-31,3,.9,.8,dark);box(-31,1.085,-31,3,.12,.85,orange);
 // Görünür sanayi ekipmanları: takım dolapları, panolar, lastikler ve lift.
 for(const x of [-34,-16]){
  addSolidWall(x,-21,.95,.95);addSolidWall(x,-27,1.7,.45);
@@ -123,8 +123,8 @@ addSolidWall(-32.1,-29,1.25,1.25);for(let i=0;i<3;i++){const tire=new THREE.Mesh
 // Hidrolik lift kolonları ve kolları.
 for(const x of [-32.8,-17.2]){box(x,5.45,-25,.55,.22,.55,dark);box(x< -25?x+.8:x-.8,.55,-25,1.65,.16,.22,mat(0x3b4549));}
 // Motor sehpası, kriko ve alet tezgâhı.
-box(-19,1,-31,2.7,.9,.8,mat(0x344148));box(-19,1.5,-31,2.8,.12,.9,orange);
-for(let x=-19.9;x<=-18.1;x+=.45){const tool=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.65,8),mat(0xc3c9c7,.35,.8));tool.position.set(x,1.92,-30.9);tool.rotation.z=.18;scene.add(tool)}
+box(-19,.585,-31,2.7,.9,.8,mat(0x344148));box(-19,1.085,-31,2.8,.12,.9,orange);
+for(let x=-19.9;x<=-18.1;x+=.45){const tool=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.65,8),mat(0xc3c9c7,.35,.8));tool.position.set(x,1.505,-30.9);tool.rotation.z=.18;scene.add(tool)}
 const engine=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.05,.9),mat(0x697276,.65,.65));engine.position.set(-19,2.05,-27.8);engine.castShadow=true;scene.add(engine);
 const engineTop=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.2,12),mat(0x252c30,.5,.6));engineTop.position.set(-19,2.65,-27.8);scene.add(engineTop);
 // Tavan aydınlatmaları.
@@ -145,7 +145,7 @@ ground(-25,-8.8,34,8.4,concrete,-.055);
 for(const x of [-39,-35,-15,-11])addSolidWall(x,-14.1,1.65,1.65);addSolidWall(-38,-14.05,1.5,1.05);for(let x=-40;x<=-10;x+=5){box(x,-.005,-8.8,.09,.025,7.1,mat(0xe4d8b8),false)}
 box(-25,-.005,-12.35,34,.025,.12,mat(0xe4d8b8),false);
 box(-25,.08,-13.45,34,.16,.3,orange,false);
-for(const x of [-39,-35,-15,-11]){const tireStack=new THREE.Group();for(let j=0;j<3;j++){const tire=new THREE.Mesh(new THREE.TorusGeometry(.38,.13,8,18),dark);tire.rotation.x=Math.PI/2;tire.position.y=.28+j*.25;tireStack.add(tire)}tireStack.position.set(x,0,-14.1);scene.add(tireStack)}
+for(const x of [-39,-35,-15,-11]){const tireStack=new THREE.Group();for(let j=0;j<3;j++){const tire=new THREE.Mesh(new THREE.TorusGeometry(.38,.13,8,18),dark);tire.rotation.x=Math.PI/2;tire.position.y=.225+j*.25;tireStack.add(tire)}tireStack.position.set(x,0,-14.1);scene.add(tireStack)}
 // Dükkan önündeki turuncu dikey kolon kaldırıldı.
 // Dükkan dışındaki tüm binalar ve benzinlik yapısı kaldırıldı; şehir açık ve ferah bırakıldı.
 // trees
@@ -163,7 +163,7 @@ loadBlenderModel('./assets/models/car.glb',{fitSize:4.2}).then(model=>{
   });
 });
 // workshop props
-for(let z of [-29,-47,0,24]){box(-31,.8,z-4,2,.3,1.2,dark)}
+for(let z of [-29,-47,0,24]){box(-31,0,z-4,2,.3,1.2,dark)}
 // player
 const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,6,12),mat(0x344c59,.86));torso.position.y=1.35;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,20,16),mat(0xc99572,.8));head.position.y=2.1;head.castShadow=true;player.add(head);const legs=[];for(let x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.75,.24),dark);leg.position.set(x,.48,0);player.add(leg);legs.push(leg)}player.position.set(0,0,4);scene.add(player);
 // Blender karakter modeli bulunduğunda mevcut basit karakter görünümünün yerini alır.
