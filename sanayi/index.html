@@ -133,7 +133,7 @@ function surfaceTexture(base,seed=1){
  // İnce tane ve yüzey pürüzleri.
  for(let i=0;i<12500;i++){const x=rand()*size,y=rand()*size,a=.018+rand()*.075;ctx.fillStyle=rand()<.52?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;const w=rand()<.8?1:2;ctx.fillRect(x,y,w,w)}
  // Asfalt ve beton üzerinde seyrek, kısa çatlak izleri.
- if(seed===11||seed===19){ctx.strokeStyle=seed===11?'rgba(12,15,15,.22)':'rgba(43,42,37,.20)';ctx.lineWidth=seed===11?1.2:1.5;for(let i=0;i<seed===11?22:34;i++){let x=rand()*size,y=rand()*size;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<2+Math.floor(rand()*4);j++){x+=(rand()-.5)*24;y+=rand()*13;ctx.lineTo(x,y)}ctx.stroke()}}
+ if(seed===11||seed===19){ctx.strokeStyle=seed===11?'rgba(12,15,15,.22)':'rgba(43,42,37,.20)';ctx.lineWidth=seed===11?1.2:1.5;for(let i=0;i<(seed===11?22:34);i++){let x=rand()*size,y=rand()*size;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<2+Math.floor(rand()*4);j++){x+=(rand()-.5)*24;y+=rand()*13;ctx.lineTo(x,y)}ctx.stroke()}}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
 }
 
