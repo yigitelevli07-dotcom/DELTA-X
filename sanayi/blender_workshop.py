@@ -107,4 +107,6 @@ bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets','models','workshop.glb')
 os.makedirs(os.path.dirname(out),exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,export_apply=True)
-print('Exported Blender workshop:',out)
+if not os.path.isfile(out) or os.path.getsize(out) < 10000:
+    raise RuntimeError('Blender workshop GLB export failed or produced an empty file')
+print('Exported Blender workshop:',out,os.path.getsize(out),'bytes')
