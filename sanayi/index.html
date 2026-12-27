@@ -59,15 +59,36 @@
 }
 
 .dealerSection{margin:14px 0 18px;padding:13px;background:#10191e;border:1px solid #ffffff20;border-radius:12px}.dealerHeader{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.dealerHeader strong,.tabletSectionTitle{color:#ffbd68;font-size:13px;letter-spacing:.5px}.dealerHeader small{color:#b8c5c9;font-size:11px;line-height:1.4}.dealerProducts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.dealerCard{background:#1a2930;border:1px solid #ffffff20;border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:6px;min-width:0}.dealerCard strong{font-size:13px}.dealerCard small{color:#b8c5c9;font-size:10px;line-height:1.35}.dealerCard .dealerPrice{color:#8ee0a2;font-weight:900;font-size:14px}.dealerCard button{border:0;border-radius:8px;padding:10px 8px;min-height:40px;background:#ffad42;color:#17191b;font-weight:900;font-size:11px}.dealerCard button:disabled{opacity:.4}.dealerCard.owned{border-color:#75c891;background:#172a24}.dealerCard.owned button{background:#315844;color:#c7f5d4}.tabletSectionTitle{margin:16px 0 10px}@media(max-width:650px){.dealerProducts{grid-template-columns:repeat(2,minmax(0,1fr))}.dealerCard{padding:9px}.dealerCard strong{font-size:12px}}
+
+/* Tablet ana menü ve uygulama sayfalari */
+.tabletHome{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.tabletApp{min-height:145px;border:1px solid #ffffff24;border-radius:15px;background:linear-gradient(145deg,#243640,#152129);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 9px;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}.tabletApp:active{transform:scale(.97);border-color:#ffbd68;background:#34454d}.tabletApp .appLogo{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#ffbd68,#d77935);font-size:31px;box-shadow:0 6px 16px #0005}.tabletApp strong{font-size:12px;letter-spacing:.35px;text-align:center}.tabletApp small{font-size:10px;color:#b8c5c9;text-align:center;line-height:1.35}.tabletPageHead{display:flex;align-items:center;gap:12px;margin:16px 0 10px;padding-bottom:12px;border-bottom:1px solid #ffffff20}.tabletPageHead strong{color:#ffbd68;font-size:13px}.tabletBack{background:#34434a;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:9px 12px;font-weight:800}.tabletPageContent{padding-bottom:8px}.tabletInfoCard{margin-top:10px;padding:17px;background:#10191e;border:1px solid #ffffff20;border-radius:12px;color:#d3dfe2;line-height:1.6;font-size:13px}.tabletInfoCard strong{color:#ffbd68}.tabletInfoCard p{margin:10px 0 0}.tabletWalletValue{font-size:28px;font-weight:1000;color:#8ee0a2;margin-top:12px}
+@media(max-width:650px){.tabletHome{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.tabletApp{min-height:116px;padding:10px 6px;gap:6px}.tabletApp .appLogo{width:46px;height:46px;border-radius:13px;font-size:25px}.tabletApp strong{font-size:10px}.tabletApp small{font-size:9px}.tabletPageHead{margin-top:12px}.tabletShell{max-height:94dvh}}
 </style>
-<script>if(new URLSearchParams(location.search).get("build")!=="20261227-2145"){location.replace(location.pathname+"?build=20261227-2145")}</script>
+<script>if(new URLSearchParams(location.search).get("build")!=="20261227-2210"){location.replace(location.pathname+"?build=20261227-2145")}</script>
 </head>
 <body>
 <div id="hud"><div class="top"><div class="pill brand">SANAYİ SİMULATOR</div><div class="pill" id="money">₺ 2.500</div><div class="pill" id="mode">YAYA</div></div><div class="right"><button id="camera">KAMERA: 1. ŞAHIS</button><button id="mapBtn">HARİTA</button><button id="tabletToggle">TABLET</button><button id="exit" onclick="location.href='/'">SİTEYE DÖN</button></div><div class="bottom">WASD: Hareket · SHIFT: Koş · E: Etkileşim / Araca bin · C: Kamera · Ekranı sürükle: Bakış</div><div class="prompt" id="prompt">E — Etkileşim</div><div class="mobile"><div class="cluster"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="touchActions"><button id="touchSprint" aria-pressed="false">KOŞ: KAPALI</button><button id="touchCamera">KAMERA: 1. ŞAHIS</button><button id="touchE">ETKİLEŞİM</button></div></div>
 
 <div id="businessHud"><div class="pill">DÜKKÂN: <b>USTA OTO SERVİS</b></div><div id="xpPanel" class="pill xpPanel"><div class="xpHeading"><strong id="levelLabel">SEVİYE 1</strong><span id="xpNumbers">0 / 500 XP</span></div><div class="xpTrack"><div id="xpFill" class="xpFill"></div></div><small id="xpNext">Sonraki seviye: 500 XP</small></div><div class="jobMini" id="jobMini"></div></div><div id="toast"></div>
 <div id="customerPanel"><div class="panel"><div class="brand">MÜŞTERİYLE KONUŞ</div><h2 id="customerTitle">Yeni müşteri</h2><p id="customerSpeech"></p><p class="help" id="customerRequest"></p><div class="choice" id="customerChoices"></div></div></div></div>
-<div id="tabletPanel"><div class="tabletShell"><div class="tabletTop"><div><span class="tabletBrand">USTA TABLETİ</span><small>YEDEK PARÇA • ONLINE MAĞAZA</small></div><button id="closeTablet" class="tabletClose">KAPAT ✕</button></div><div class="tabletBalance">HESAP BAKİYESİ <strong id="tabletBalance">₺ 2.500</strong></div><div class="tabletNotice">Siparişler oyun içinde anında dükkân stoğuna teslim edilir.</div><section class="dealerSection"><div class="dealerHeader"><strong>🚘 MARKA BAYİLİKLERİ</strong><small>Seviyene ulaştıkça bayilik satın al, o markanın müşterilerini kabul et.</small></div><div id="dealerProducts" class="dealerProducts"></div></section><div class="tabletSectionTitle">YEDEK PARÇA MAĞAZASI</div><div id="tabletProducts" class="tabletProducts"></div><div class="tabletInventory"><strong>DEPO / SATIN ALINAN PARÇALAR</strong><div id="tabletStock">Henüz satın alınmış parça yok.</div></div></div></div><div id="workPanel"><div class="panel"><div class="brand">USTA PANELİ</div><h2 id="workTitle">Araç kontrolü</h2><p id="workDesc"></p><div class="step" id="workStep">Önce müşterinin şikâyetini kontrol et.</div><div id="repairChallenge" class="repairChallenge" style="display:none"></div><div class="choice"><button id="inspectBtn">ARIZAYI KONTROL ET</button><button id="repairBtn" disabled>TAMİR ET</button><button class="secondary" id="openTabletFromWork">TABLETTEN PARÇA AL</button><button class="secondary" id="closeWork">KAPAT</button></div></div></div>
+<div id="tabletPanel"><div class="tabletShell"><div class="tabletTop"><div><span class="tabletBrand">USTA TABLETİ</span><small>YEDEK PARÇA • ONLINE MAĞAZA</small></div><button id="closeTablet" class="tabletClose">KAPAT ✕</button></div><div class="tabletBalance">HESAP BAKİYESİ <strong id="tabletBalance">₺ 2.500</strong></div><div class="tabletNotice">İşlemini seçmek için aşağıdaki uygulamalardan birine dokun.</div>
+<div id="tabletHome" class="tabletHome">
+ <button class="tabletApp" data-tablet-page="parts"><span class="appLogo">🔩</span><strong>YEDEK PARÇA</strong><small>Parça satın al</small></button>
+ <button class="tabletApp" data-tablet-page="dealers"><span class="appLogo">🚘</span><strong>MARKA BAYİLİKLERİ</strong><small>Yeni markaların servisini aç</small></button>
+ <button class="tabletApp" data-tablet-page="inventory"><span class="appLogo">📦</span><strong>DEPO</strong><small>Satın aldığın parçalar</small></button>
+ <button class="tabletApp" data-tablet-page="orders"><span class="appLogo">🧾</span><strong>İŞ EMİRLERİ</strong><small>Aktif müşteri işini gör</small></button>
+ <button class="tabletApp" data-tablet-page="wallet"><span class="appLogo">💳</span><strong>HESAP</strong><small>Bakiye ve işletme bilgisi</small></button>
+ <button class="tabletApp" data-tablet-page="guide"><span class="appLogo">🛠️</span><strong>USTA REHBERİ</strong><small>Tablet nasıl kullanılır?</small></button>
+</div>
+<div id="tabletPage" style="display:none">
+ <div class="tabletPageHead"><button id="tabletBack" class="tabletBack">← ANA MENÜ</button><strong id="tabletPageTitle">YEDEK PARÇA</strong></div>
+ <section id="page-parts" class="tabletPageContent" style="display:none"><div class="tabletSectionTitle">YEDEK PARÇA MAĞAZASI</div><div id="tabletProducts" class="tabletProducts"></div></section>
+ <section id="page-dealers" class="tabletPageContent" style="display:none"><div class="dealerSection"><div class="dealerHeader"><strong>🚘 MARKA BAYİLİKLERİ</strong><small>Seviyene ulaştıkça bayilik satın al, o markanın müşterilerini kabul et.</small></div><div id="dealerProducts" class="dealerProducts"></div></div></section>
+ <section id="page-inventory" class="tabletPageContent" style="display:none"><div class="tabletInventory"><strong>DEPO / SATIN ALINAN PARÇALAR</strong><div id="tabletStock">Henüz satın alınmış parça yok.</div></div></section>
+ <section id="page-orders" class="tabletPageContent" style="display:none"><div class="tabletInfoCard"><strong>AKTİF İŞ EMRİ</strong><p id="tabletOrderInfo">Şu anda aktif müşteri işi bulunmuyor.</p></div></section>
+ <section id="page-wallet" class="tabletPageContent" style="display:none"><div class="tabletInfoCard"><strong>İŞLETME HESABI</strong><div class="tabletWalletValue" id="tabletWalletValue">₺ 2.500</div><p>Parça ve bayilik alışverişleri bu bakiyeden düşülür. Tamamlanan müşteri işleri bakiyene ödeme ekler.</p></div></section>
+ <section id="page-guide" class="tabletPageContent" style="display:none"><div class="tabletInfoCard"><strong>USTA REHBERİ</strong><p>• Yedek Parça: Aracın ihtiyacı olan parçaları satın al.<br>• Marka Bayilikleri: Seviye ve paran yeterliyse markanın servis bayiliğini aç.<br>• Depo: Satın aldığın parçaların stok durumunu kontrol et.<br>• İş Emirleri: Müşterinin istediği işi takip et.<br>• Hesap: İşletme bakiyeni görüntüle.</p></div></section>
+</div></div></div><div id="workPanel"><div class="panel"><div class="brand">USTA PANELİ</div><h2 id="workTitle">Araç kontrolü</h2><p id="workDesc"></p><div class="step" id="workStep">Önce müşterinin şikâyetini kontrol et.</div><div id="repairChallenge" class="repairChallenge" style="display:none"></div><div class="choice"><button id="inspectBtn">ARIZAYI KONTROL ET</button><button id="repairBtn" disabled>TAMİR ET</button><button class="secondary" id="openTabletFromWork">TABLETTEN PARÇA AL</button><button class="secondary" id="closeWork">KAPAT</button></div></div></div>
 <div id="rotateNotice"><div class="rotateCard"><div class="rotateIcon">↻</div><h2>TELEFONU YATAY ÇEVİR</h2><p>SANAYİ SİMULATOR en iyi yatay ekran modunda oynanır.</p></div></div><div class="overlay" id="intro"><div class="panel"><div class="brand">YENİ BİR HAYAT, ESKİ BİR TAMİRHANE</div><h1>SANAYİ<br>SİMULATOR</h1><p>Küçük şehrin sanayi sitesinde kendi hikâyeni başlat. Eski dükkânını keşfet, araçlara yaklaş ve ilk işini almaya hazırlan.</p><button id="start" type="button" onclick="window.startSanayiGame && window.startSanayiGame()">OYUNA BAŞLA</button><p class="help">Bilgisayar: WASD + fare · E etkileşim · C kamera. Mobil: sol tuşlarla yürü, boş ekranda parmağını kaydırarak bakışını değiştir.</p></div></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -401,12 +422,26 @@ function renderTablet(){
  const products=document.getElementById('tabletProducts');
  products.innerHTML=partsCatalog.map(p=>'<div class="tabletProduct"><div class="partIcon">'+p.icon+'</div><strong>'+p.name+'</strong><p>'+p.description+'</p>'+(p.brand?'<small style="color:#ffbd68">SADECE '+p.brand+'</small>':'<small style="color:#aebdc3">GENEL UYUMLU</small>')+'<div class="partPrice">₺ '+p.price.toLocaleString('tr-TR')+'</div><small>Depoda: '+partInventory[p.id]+'</small><button data-buy-part="'+p.id+'" '+(currentMoney()<p.price?'disabled':'')+'>SATIN AL</button></div>').join('');
  document.getElementById('tabletBalance').textContent='₺ '+currentMoney().toLocaleString('tr-TR');
+ document.getElementById('tabletWalletValue').textContent='₺ '+currentMoney().toLocaleString('tr-TR');
  const stock=partsCatalog.filter(p=>partInventory[p.id]>0).map(p=>p.name+' × '+partInventory[p.id]);
  document.getElementById('tabletStock').textContent=stock.length?stock.join('  •  '):'Henüz satın alınmış parça yok.';
+ const order=document.getElementById('tabletOrderInfo');
+ order.textContent=activeCustomer?'Aktif müşteri: '+activeCustomer.name+' • Araç: '+activeCustomer.car+' • İstenen işlem: '+activeCustomer.part:'Şu anda aktif müşteri işi bulunmuyor.';
  products.querySelectorAll('[data-buy-part]').forEach(button=>button.addEventListener('click',()=>purchasePart(button.dataset.buyPart)));
  renderDealers();
 }
-function openTablet(){renderTablet();document.getElementById('tabletPanel').style.display='grid'}
+function showTabletPage(page){
+ const titles={parts:'YEDEK PARÇA MAĞAZASI',dealers:'MARKA BAYİLİKLERİ',inventory:'DEPO',orders:'İŞ EMİRLERİ',wallet:'İŞLETME HESABI',guide:'USTA REHBERİ'};
+ document.getElementById('tabletHome').style.display='none';
+ document.getElementById('tabletPage').style.display='block';
+ document.getElementById('tabletPageTitle').textContent=titles[page]||'USTA TABLETİ';
+ document.querySelectorAll('.tabletPageContent').forEach(el=>el.style.display='none');
+ const section=document.getElementById('page-'+page);if(section)section.style.display='block';
+}
+function showTabletHome(){document.getElementById('tabletPage').style.display='none';document.getElementById('tabletHome').style.display='grid'}
+document.querySelectorAll('[data-tablet-page]').forEach(button=>button.addEventListener('click',()=>showTabletPage(button.dataset.tabletPage)));
+document.getElementById('tabletBack').addEventListener('click',showTabletHome);
+function openTablet(page='home'){renderTablet();document.getElementById('tabletPanel').style.display='grid';if(page==='home')showTabletHome();else showTabletPage(page)}
 function closeTablet(){document.getElementById('tabletPanel').style.display='none'}
 function purchasePart(id){
  const part=partsCatalog.find(p=>p.id===id);if(!part)return;
@@ -419,7 +454,7 @@ function purchasePart(id){
  notify(part.name+' satın alındı ve dükkân deposuna teslim edildi.');
 }
 document.getElementById('tabletToggle').addEventListener('click',openTablet);
-document.getElementById('openTabletFromWork').addEventListener('click',openTablet);
+document.getElementById('openTabletFromWork').addEventListener('click',()=>openTablet('parts'));
 document.getElementById('closeTablet').addEventListener('click',closeTablet);
 const customers=[
  {name:'Ahmet Yılmaz',car:'Eski model sedan',issue:'Frenler ses yapıyor ve araç zor duruyor.',part:'Fren balataları',repair:'Ön fren balataları değiştirildi ve fren kontrolü yapıldı.',pay:1250},
