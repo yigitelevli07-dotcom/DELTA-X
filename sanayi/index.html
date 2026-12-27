@@ -126,7 +126,8 @@ for(const x of [-32.8,-17.2]){box(x,5.45,-25,.55,.22,.55,dark);box(x< -25?x+.8:x
 // Motor sehpası, kriko ve alet tezgâhı.
 box(-19,.585,-31,2.7,.9,.8,mat(0x344148));box(-19,1.085,-31,2.8,.12,.9,orange);
 for(let x=-19.9;x<=-18.1;x+=.45){const tool=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.65,8),mat(0xc3c9c7,.35,.8));tool.position.set(x,1.505,-30.9);tool.rotation.z=.18;scene.add(tool)}
-addSolidWall(-19,-27.8,1.55,1.3);box(-19,.95,-27.8,1.45,1.15,1.2,mat(0x344148));\nconst engine=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.05,.9),mat(0x697276,.65,.65));engine.position.set(-19,2.05,-27.8);engine.castShadow=true;scene.add(engine);
+addSolidWall(-19,-27.8,1.55,1.3);box(-19,.95,-27.8,1.45,1.15,1.2,mat(0x344148));
+const engine=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.05,.9),mat(0x697276,.65,.65));engine.position.set(-19,2.05,-27.8);engine.castShadow=true;scene.add(engine);
 const engineTop=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.2,12),mat(0x252c30,.5,.6));engineTop.position.set(-19,2.65,-27.8);scene.add(engineTop);
 // Tavan aydınlatmaları.
 for(const x of [-31,-25,-19]){box(x,7.45,-23,2.8,.12,.55,mat(0xffe2a6,.35),false);const light=new THREE.PointLight(0xffd9a1,1.1,12);light.position.set(x,6.8,-23);scene.add(light)}
