@@ -121,7 +121,7 @@ for(const z of [-29,-25,-21]){addSolidWall(-34.7,z,1.35,2.25);box(-34.7,1.6,z,1.
 // Lastik istifi.
 addSolidWall(-32.1,-29,1.25,1.25);for(let i=0;i<3;i++){const tire=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,10,20),mat(0x17191b,.98));tire.rotation.x=Math.PI/2;tire.position.set(-32.1,.52+i*.38,-29);scene.add(tire)}
 // Hidrolik lift kolonları ve kolları.
-for(const x of [-32.8,-17.2]){box(x,2.7,-25,.32,5.4,.38,orange);box(x,5.45,-25,.55,.22,.55,dark);box(x< -25?x+.8:x-.8,.55,-25,1.65,.16,.22,mat(0x3b4549));}
+for(const x of [-32.8,-17.2]){box(x,5.45,-25,.55,.22,.55,dark);box(x< -25?x+.8:x-.8,.55,-25,1.65,.16,.22,mat(0x3b4549));}
 // Motor sehpası, kriko ve alet tezgâhı.
 box(-19,1,-31,2.7,.9,.8,mat(0x344148));box(-19,1.5,-31,2.8,.12,.9,orange);
 for(let x=-19.9;x<=-18.1;x+=.45){const tool=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.65,8),mat(0xc3c9c7,.35,.8));tool.position.set(x,1.92,-30.9);tool.rotation.z=.18;scene.add(tool)}
@@ -133,13 +133,13 @@ for(const x of [-31,-25,-19]){box(x,7.45,-23,2.8,.12,.55,mat(0xffe2a6,.35),false
 // ANA OTO MEKANİK DÜKKÂNI: belirgin cephe, tabela, servis kapısı ve ekipmanlar.
 const shopSignCanvas=document.createElement('canvas');shopSignCanvas.width=1024;shopSignCanvas.height=256;const signCtx=shopSignCanvas.getContext('2d');signCtx.fillStyle='#182329';signCtx.fillRect(0,0,1024,256);signCtx.fillStyle='#f2a343';signCtx.fillRect(0,0,1024,18);signCtx.fillRect(0,238,1024,18);signCtx.fillStyle='#fff1d8';signCtx.font='bold 104px Arial';signCtx.textAlign='center';signCtx.fillText('USTA OTO MEKANİK',512,142);signCtx.fillStyle='#ffb347';signCtx.font='bold 34px Arial';signCtx.fillText('ÖZEL SERVİS  •  BAKIM  •  ONARIM',512,202);const signTex=new THREE.CanvasTexture(shopSignCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
 box(-25,7.05,-14.48,15.5,2.35,.34,dark,false);const sign=new THREE.Mesh(new THREE.PlaneGeometry(15.1,2.05),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(-25,7.05,-14.27);scene.add(sign);
-box(-32.1,3.6,-14.55,.42,7.1,.5,orange);box(-17.9,3.6,-14.55,.42,7.1,.5,orange);
+
 box(-25,7.9,-14.8,16,.28,1.15,orange);
 for(const x of [-31,-19]){box(x,5.9,-14.15,.32,.22,.18,mat(0xffe4a6,.3),false);const lamp=new THREE.PointLight(0xffd18a,1.1,9);lamp.position.set(x,5.7,-13.7);scene.add(lamp)}
 // Ön cephede müşteri kabul camı ve servis ekipmanları.
-box(-34.1,2.15,-14.75,4.1,3.8,.25,dark);box(-34.1,2.15,-14.58,3.65,3.35,.12,glass,false);box(-34.1,2.15,-14.48,.08,3.4,.08,orange,false);box(-34.1,2.15,-14.43,3.7,.08,.08,orange,false);
-box(-15.6,1.45,-14.9,1.35,2.8,.35,orange);box(-15.6,1.45,-14.68,1.05,2.45,.1,dark);
-for(const x of [-30,-20]){box(x,1.1,-13.8,.22,2.2,.22,orange);box(x,2.25,-13.8,.45,.18,.45,dark)}
+box(-34.1,2.15,-14.75,4.1,3.8,.25,dark);box(-34.1,2.15,-14.58,3.65,3.35,.12,glass,false);box(-34.1,2.15,-14.43,3.7,.08,.08,orange,false);
+box(-15.6,1.45,-14.68,1.05,2.45,.1,dark);
+for(const x of [-30,-20]){box(x,2.25,-13.8,.45,.18,.45,dark)}
 // Dükkan önünde beton müşteri otoparkı ve çizgili park cepleri.
 ground(-25,-8.8,34,8.4,concrete,-.055);
 for(const x of [-39,-35,-15,-11])addSolidWall(x,-14.1,1.65,1.65);addSolidWall(-38,-14.05,1.5,1.05);for(let x=-40;x<=-10;x+=5){box(x,-.005,-8.8,.09,.025,7.1,mat(0xe4d8b8),false)}
@@ -163,7 +163,7 @@ loadBlenderModel('./assets/models/car.glb',{fitSize:4.2}).then(model=>{
   });
 });
 // workshop props
-for(let z of [-29,-47,0,24]){box(-25,1.1,z-7,1.2,2.2,.7,orange);box(-31,.8,z-4,2,.3,1.2,dark)}
+for(let z of [-29,-47,0,24]){box(-31,.8,z-4,2,.3,1.2,dark)}
 // player
 const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,6,12),mat(0x344c59,.86));torso.position.y=1.35;torso.castShadow=true;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,20,16),mat(0xc99572,.8));head.position.y=2.1;head.castShadow=true;player.add(head);const legs=[];for(let x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.75,.24),dark);leg.position.set(x,.48,0);player.add(leg);legs.push(leg)}player.position.set(0,0,4);scene.add(player);
 // Blender karakter modeli bulunduğunda mevcut basit karakter görünümünün yerini alır.
