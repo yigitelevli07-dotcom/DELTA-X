@@ -146,7 +146,7 @@ for(const x of [-39,-35,-15,-11])addSolidWall(x,-14.1,1.65,1.65);addSolidWall(-3
 box(-25,-.005,-12.35,34,.025,.12,mat(0xe4d8b8),false);
 box(-25,.08,-13.45,34,.16,.3,orange,false);
 for(const x of [-39,-35,-15,-11]){const tireStack=new THREE.Group();for(let j=0;j<3;j++){const tire=new THREE.Mesh(new THREE.TorusGeometry(.38,.13,8,18),dark);tire.rotation.x=Math.PI/2;tire.position.y=.28+j*.25;tireStack.add(tire)}tireStack.position.set(x,0,-14.1);scene.add(tireStack)}
-box(-38,.55,-14.05,1.2,1.1,.8,orange);box(-38,1.15,-14.05,1.25,.12,.85,dark);
+// Dükkan önündeki turuncu dikey kolon kaldırıldı.
 // Dükkan dışındaki tüm binalar ve benzinlik yapısı kaldırıldı; şehir açık ve ferah bırakıldı.
 // trees
 function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,9),mat(0x61452e));trunk.position.set(x,1,z);trunk.castShadow=true;scene.add(trunk);const foliage=mat(0x3e673d,.95);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,2),foliage);crown.position.set(x,3,z);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),mat(0x527c43));crown2.position.set(x+.65,3.45,z-.25);crown2.castShadow=true;scene.add(crown2)}
