@@ -60,7 +60,7 @@
 
 .dealerSection{margin:14px 0 18px;padding:13px;background:#10191e;border:1px solid #ffffff20;border-radius:12px}.dealerHeader{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.dealerHeader strong,.tabletSectionTitle{color:#ffbd68;font-size:13px;letter-spacing:.5px}.dealerHeader small{color:#b8c5c9;font-size:11px;line-height:1.4}.dealerProducts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.dealerCard{background:#1a2930;border:1px solid #ffffff20;border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:6px;min-width:0}.dealerCard strong{font-size:13px}.dealerCard small{color:#b8c5c9;font-size:10px;line-height:1.35}.dealerCard .dealerPrice{color:#8ee0a2;font-weight:900;font-size:14px}.dealerCard button{border:0;border-radius:8px;padding:10px 8px;min-height:40px;background:#ffad42;color:#17191b;font-weight:900;font-size:11px}.dealerCard button:disabled{opacity:.4}.dealerCard.owned{border-color:#75c891;background:#172a24}.dealerCard.owned button{background:#315844;color:#c7f5d4}.tabletSectionTitle{margin:16px 0 10px}@media(max-width:650px){.dealerProducts{grid-template-columns:repeat(2,minmax(0,1fr))}.dealerCard{padding:9px}.dealerCard strong{font-size:12px}}
 </style>
-<script>if(new URLSearchParams(location.search).get("build")!=="20261227-2130"){location.replace(location.pathname+"?build=20261227-2130")}</script>
+<script>if(new URLSearchParams(location.search).get("build")!=="20261227-2145"){location.replace(location.pathname+"?build=20261227-2145")}</script>
 </head>
 <body>
 <div id="hud"><div class="top"><div class="pill brand">SANAYİ SİMULATOR</div><div class="pill" id="money">₺ 2.500</div><div class="pill" id="mode">YAYA</div></div><div class="right"><button id="camera">KAMERA: 1. ŞAHIS</button><button id="mapBtn">HARİTA</button><button id="tabletToggle">TABLET</button><button id="exit" onclick="location.href='/'">SİTEYE DÖN</button></div><div class="bottom">WASD: Hareket · SHIFT: Koş · E: Etkileşim / Araca bin · C: Kamera · Ekranı sürükle: Bakış</div><div class="prompt" id="prompt">E — Etkileşim</div><div class="mobile"><div class="cluster"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="touchActions"><button id="touchSprint" aria-pressed="false">KOŞ: KAPALI</button><button id="touchCamera">KAMERA: 1. ŞAHIS</button><button id="touchE">ETKİLEŞİM</button></div></div>
@@ -344,7 +344,12 @@ const dealershipCatalog=[
  {brand:'VOLKSWAGEN',name:'Volkswagen Bayiliği',level:3,price:8000,desc:'Volkswagen müşterilerinin işlerini üstlen.'},
  {brand:'BMW',name:'BMW Bayiliği',level:4,price:10000,desc:'BMW özel bakım ve onarım işlerini kabul et.'},
  {brand:'TOYOTA',name:'Toyota Bayiliği',level:5,price:12000,desc:'Toyota araçları için yetkili servis ol.'},
- {brand:'MERCEDES',name:'Mercedes Bayiliği',level:6,price:15000,desc:'Mercedes marka araçların servis işlerini aç.'}
+ {brand:'MERCEDES',name:'Mercedes Bayiliği',level:6,price:15000,desc:'Mercedes marka araçların servis işlerini aç.'},
+ {brand:'AUDI',name:'Audi Bayiliği',level:7,price:18000,desc:'Audi marka araçların bakım ve onarım işlerini kabul et.'},
+ {brand:'HONDA',name:'Honda Bayiliği',level:8,price:21000,desc:'Honda araçlarının servis müşterilerini kabul et.'},
+ {brand:'RENAULT',name:'Renault Bayiliği',level:9,price:24000,desc:'Renault araçları için servis bayiliğini aç.'},
+ {brand:'PEUGEOT',name:'Peugeot Bayiliği',level:10,price:27000,desc:'Peugeot marka araçların onarım işlerini üstlen.'},
+ {brand:'OPEL',name:'Opel Bayiliği',level:11,price:30000,desc:'Opel araçlarının servis müşterilerini kabul et.'}
 ];
 let ownedDealers={};
 try{ownedDealers=JSON.parse(localStorage.getItem(DEALER_SAVE_KEY)||'{}')||{}}catch(e){ownedDealers={}}
@@ -427,7 +432,12 @@ const customers=[
  {name:'Derya Koç',brand:'VOLKSWAGEN',car:'Volkswagen Golf hatchback',issue:'Motor tekliyor, hızlanırken güç kaybı ve motor arıza ışığı var.',part:'Volkswagen ateşleme bobini',repair:'Volkswagen uyumlu ateşleme bobini değiştirildi.',pay:3900},
  {name:'Murat Şahin',brand:'TOYOTA',car:'Toyota RAV4 SUV',issue:'Bakım zamanı geldi, yağ filtresi tıkalı ve motor sesi arttı.',part:'Toyota yağ filtresi',repair:'Toyota OEM yağ filtresi ve motor yağı yenilendi.',pay:2100},
  {name:'Emre Yalçın',brand:'FORD',car:'Ford Ranger pickup',issue:'Marş geç alıyor ve yoğun elektrik kullanımında akü uyarısı yanıyor.',part:'Ford uyumlu AGM akü',repair:'Ford uyumlu AGM akü takıldı ve şarj sistemi kontrol edildi.',pay:4300},
- {name:'Selin Arı',brand:'MERCEDES',car:'Mercedes C Serisi sedan',issue:'Ön takımdan tıkırtı geliyor, direksiyon bozuk zeminde ses yapıyor.',part:'Mercedes ön takım seti',repair:'Mercedes uyumlu salıncak ve burç seti yenilendi.',pay:5600}
+ {name:'Selin Arı',brand:'MERCEDES',car:'Mercedes C Serisi sedan',issue:'Ön takımdan tıkırtı geliyor, direksiyon bozuk zeminde ses yapıyor.',part:'Mercedes ön takım seti',repair:'Mercedes uyumlu salıncak ve burç seti yenilendi.',pay:5600},
+ {name:'Ece Acar',brand:'AUDI',car:'Audi A4 sedan',issue:'Fren yaparken ön tekerlerden ses geliyor.',part:'Fren balataları',repair:'Audi aracının ön fren balataları değiştirildi.',pay:4200},
+ {name:'Kerem Yıldırım',brand:'HONDA',car:'Honda Civic sedan',issue:'Araç sabahları zor çalışıyor, akü zayıf.',part:'Akü',repair:'Honda aracının aküsü yenilendi.',pay:3600},
+ {name:'Mert Kılıç',brand:'RENAULT',car:'Renault Megane hatchback',issue:'Motor rölantide titriyor ve tekleme yapıyor.',part:'Ateşleme sistemi',repair:'Renault aracının ateşleme sistemi yenilendi.',pay:3950},
+ {name:'Aslı Şen',brand:'PEUGEOT',car:'Peugeot 3008 SUV',issue:'Ön süspansiyondan kasislerde vuruntu sesi geliyor.',part:'Amortisör ve süspansiyon',repair:'Peugeot aracının ön süspansiyon sistemi onarıldı.',pay:5100},
+ {name:'Deniz Arslan',brand:'OPEL',car:'Opel Astra hatchback',issue:'Periyodik bakım zamanı gelmiş, motor yağı eskimiş.',part:'Motor yağı ve yağ filtresi',repair:'Opel aracının motor yağı ve filtresi değiştirildi.',pay:3200}
 ];
 let customerIndex=0,activeCustomer=null,activeVehicle=parked[0],jobAccepted=false,diagnosed=false,customerWaiting=false,customerGroup=null;let repairStage=0,repairStarted=false;
 let customerArrival=false,customerCarEntering=false,garageDoorOpening=false,customerRoutePhase=0,customerLeaving=false,customerLeavePhase=0,customerReturning=false,customerBoarding=false,customerBoardTimer=0,customerBoardStartY=0;
