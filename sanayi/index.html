@@ -1,13 +1,60 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17191b"><title>SANAYİ SİMULATOR</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb2bd;font-family:Inter,Arial,sans-serif;color:#fff}canvas{display:block;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:14px;display:flex;gap:8px;align-items:center}.pill{background:#101619d9;border:1px solid #ffffff26;border-radius:9px;padding:9px 12px;font-size:12px;box-shadow:0 4px 18px #0003}.brand{font-weight:900;letter-spacing:1px;color:#ffb347}.right{position:absolute;right:14px;top:14px;display:flex;gap:8px;pointer-events:auto}.right button,.action{background:#141b20e8;color:white;border:1px solid #ffffff35;border-radius:9px;padding:10px 13px;font-weight:700;cursor:pointer}.bottom{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#101619d9;border:1px solid #ffffff26;border-radius:10px;padding:9px 14px;font-size:12px;white-space:nowrap}.prompt{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);background:#101619e8;border:1px solid #ffb347;padding:12px 18px;border-radius:10px;font-weight:700;display:none}.overlay{position:fixed;inset:0;background:linear-gradient(120deg,#111b,#101820eF);display:grid;place-items:center;padding:20px;z-index:4}.panel{width:min(560px,100%);background:#171e22;border:1px solid #ffffff25;border-radius:18px;padding:28px;box-shadow:0 25px 80px #0008}.panel h1{font-size:clamp(32px,7vw,52px);line-height:.95;margin:0 0 12px;color:#ffb347}.panel p{color:#c4cdd0;line-height:1.6}.panel button{background:#ffad42;border:0;border-radius:9px;padding:14px 22px;font-weight:900;cursor:pointer;font-size:14px}.help{font-size:12px;color:#9eabad}.mobile{position:absolute;bottom:72px;left:14px;display:none;pointer-events:auto}.mobile button{width:52px;height:52px;border-radius:50%;background:#142027bb;color:#fff;border:1px solid #ffffff55;font-size:19px;margin:3px}.mobile .cluster{display:grid;grid-template-columns:repeat(3,52px)}.mobile .cluster button:nth-child(1){grid-column:2}.mobile .cluster button:nth-child(2){grid-column:1;grid-row:2}.mobile .cluster button:nth-child(3){grid-column:2;grid-row:2}.mobile .cluster button:nth-child(4){grid-column:3;grid-row:2}#rotateNotice{display:none;position:fixed;inset:0;z-index:10;background:#101619f5;place-items:center;text-align:center;padding:28px}#rotateNotice .rotateCard{max-width:320px}#rotateNotice h2{color:#ffb347;font-size:23px}#rotateNotice p{color:#c4cdd0;line-height:1.5}.rotateIcon{font-size:64px;transform:rotate(-90deg);color:#ffb347}@media(pointer:coarse) and (orientation:portrait){#rotateNotice{display:grid}}#touchActions{position:absolute;right:12px;bottom:75px;display:none;pointer-events:auto;gap:7px;flex-direction:column}#touchActions button{background:#142027e8;color:#fff;border:1px solid #ffffff66;border-radius:12px;padding:15px 17px;font-weight:900;font-size:13px;min-width:124px;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none}#touchActions button.active{background:#b66b22;border-color:#ffd08b;color:#fff}@media(pointer:coarse){.mobile,#touchActions{display:flex}.bottom{bottom:10px;font-size:10px}.right{top:auto;bottom:14px;right:12px}.right button{padding:8px;font-size:11px}}
 
 #businessHud{position:fixed;left:14px;top:62px;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:6px;max-width:min(280px,calc(100vw - 28px))}#businessHud .jobMini{background:#101619e8;border:1px solid #ffb34788;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;display:none}#businessHud .jobMini strong{color:#ffbd68}#customerPanel,#workPanel{position:fixed;inset:0;z-index:8;background:#080d0ed9;display:none;place-items:center;padding:16px;pointer-events:auto}#customerPanel .panel,#workPanel .panel{width:min(480px,100%);max-height:90vh;overflow:auto}#customerPanel h2,#workPanel h2{margin:0 0 8px;color:#ffb347}#customerPanel p,#workPanel p{color:#d4dddf;line-height:1.5}#customerPanel .choice,#workPanel .choice{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}#customerPanel button,#workPanel button{background:#ffad42;border:0;border-radius:9px;padding:12px 15px;font-weight:900;cursor:pointer;color:#17191b}#customerPanel button.secondary,#workPanel button.secondary{background:#34434a;color:#fff}#workPanel .step{background:#222d32;border:1px solid #ffffff18;border-radius:9px;padding:12px;margin:10px 0;color:#dbe2e4;font-size:13px}#workPanel button:disabled{opacity:.45;cursor:not-allowed}#toast{position:fixed;z-index:9;left:50%;top:18%;transform:translateX(-50%);background:#142027f2;border:1px solid #ffb347;border-radius:10px;padding:12px 18px;display:none;font-weight:800;pointer-events:none}
 @media(pointer:coarse){#businessHud{top:60px;left:8px}#businessHud .jobMini{font-size:11px;padding:8px}}
+
+/* Telefon ergonomisi: yatay ekran, buyuk dokunma alanlari ve guvenli kenar bosluklari */
+@media(pointer:coarse){
+ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
+ canvas{touch-action:none}
+ #hud{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ .top{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));gap:5px}
+ .pill{padding:8px 10px;font-size:11px}
+ .brand{font-size:11px}
+ .right{top:calc(8px + env(safe-area-inset-top));bottom:auto;right:calc(8px + env(safe-area-inset-right));gap:5px}
+ .right button{min-height:40px;padding:8px 10px;font-size:10px}
+ .mobile{display:block;position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;pointer-events:auto}
+ .mobile .cluster{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:4px}
+ .mobile .cluster button{width:58px;height:58px;margin:0;border-radius:15px;background:#101c24dc;border:1px solid #ffffff80;font-size:23px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #0005}
+ #touchActions{display:flex;position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;gap:8px;pointer-events:auto}
+ #touchActions button{min-width:104px;min-height:52px;padding:10px 12px;border-radius:14px;font-size:11px;box-shadow:0 3px 10px #0005}
+ #touchActions button:active,.mobile .cluster button:active{background:#b66b22}
+ .bottom{left:50%;bottom:calc(5px + env(safe-area-inset-bottom));max-width:42vw;white-space:normal;text-align:center;font-size:9px;padding:6px 9px}
+ #businessHud{top:calc(55px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));max-width:210px}
+ #businessHud .pill{font-size:10px;padding:6px 8px}
+ #businessHud .jobMini{max-width:210px;font-size:10px;padding:7px 9px}
+ .prompt{top:48%;max-width:80vw;text-align:center;font-size:13px}
+ #customerPanel,#workPanel{padding:10px}
+ #customerPanel .panel,#workPanel .panel{width:min(460px,94vw);max-height:84dvh;padding:20px;border-radius:14px}
+ #customerPanel h2,#workPanel h2{font-size:21px}
+ #customerPanel p,#workPanel p{font-size:14px}
+ #customerPanel .choice,#workPanel .choice{gap:8px}
+ #customerPanel button,#workPanel button{min-height:48px;flex:1;padding:12px 10px;font-size:12px}
+ #toast{top:calc(16% + env(safe-area-inset-top));max-width:85vw;text-align:center;font-size:12px}
+ #intro{padding:12px}
+ #intro .panel{width:min(520px,94vw);max-height:88dvh;overflow:auto;padding:22px}
+ #intro .panel h1{font-size:clamp(30px,8vw,44px)}
+ #intro .panel p{font-size:13px;margin:10px 0}
+ #intro .panel button{min-height:50px;width:100%}
+ #intro .help{font-size:11px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ .mobile{bottom:calc(8px + env(safe-area-inset-bottom))}
+ .mobile .cluster{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px)}
+ .mobile .cluster button{width:52px;height:52px}
+ #touchActions{bottom:calc(8px + env(safe-area-inset-bottom));gap:5px}
+ #touchActions button{min-height:45px;min-width:92px;padding:7px;font-size:10px}
+ .bottom{display:none}
+ #businessHud{top:calc(50px + env(safe-area-inset-top))}
+ #intro .panel{padding:16px}
+ #intro .panel p{margin:7px 0}
+}
 </style>
 </head>
 <body>
